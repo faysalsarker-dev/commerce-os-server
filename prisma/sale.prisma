@@ -75,6 +75,7 @@ model SaleItem {
   productName String    // e.g. "Premium Jersey - Maroon - M"
   sku         String
   unitPrice   Decimal   @db.Decimal(10, 2)   // price per unit at time of sale
+  unitCostSnapshot Decimal? @db.Decimal(10, 2)
   quantity    Int
   discount    Decimal   @default(0) @db.Decimal(10, 2)   // per-line discount
   subtotal    Decimal   @db.Decimal(10, 2)   // (unitPrice * quantity) - discount

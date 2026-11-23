@@ -268,9 +268,17 @@ export const checkoutSale = async (payload: CheckoutSalePayload) => {
         throw new AppError(`Variant with ID ${item.variantId} not found`, 404);
       }
  
+      const product = variant.productColor?.product;
+      if (!product) {
+        throw new AppError(`Product data is missing for variant ${item.variantId}.`, 500);
+      }
+
       // Snapshot price from DB, never trust a price from the frontend
       const unitPrice = Number(
-        variant.sellingPriceOverride ?? variant.productColor?.product?.sellingPrice ?? 0,
+        variant.sellingPriceOverride ?? product.sellingPrice,
+      );
+      const unitCostSnapshot = Number(
+        variant.costPriceOverride ?? product.costPrice,
       );
       const itemDiscount = item.discount ?? 0;
       const lineSubtotal = Math.max(0, unitPrice * item.quantity - itemDiscount);
@@ -312,6 +320,7 @@ export const checkoutSale = async (payload: CheckoutSalePayload) => {
         productName: fullProductName || "Product Item",
         sku: variant.sku,
         unitPrice,
+        unitCostSnapshot,
         quantity: item.quantity,
         discount: itemDiscount,
         subtotal: lineSubtotal,

@@ -14,6 +14,7 @@ import courierIntegrationRoute from "../modules/courier-integration/courier-inte
 import orderRoute from "../modules/order/order.route"
 import courierWebhookRoute from "../modules/courier-integration/courier-webhook.route"
 import campaignRoute from "../modules/campaign/campaign.route"
+import financeRoute from "../modules/finance/finance.route"
 
 export const router = Router()
 
@@ -82,6 +83,10 @@ const moduleRoutes: ModuleRoute[] = [
     {
         path: "/campaigns",
         route: campaignRoute
+    },
+    {
+        path: "/finance",
+        route: financeRoute
     }
 ]
 

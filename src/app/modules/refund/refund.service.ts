@@ -494,6 +494,9 @@ export const createExchange = async (payload: {
       const replacementPrice = Number(
         replacement.sellingPriceOverride ?? replacement.productColor.product.sellingPrice,
       );
+      const replacementUnitCostSnapshot = Number(
+        replacement.costPriceOverride ?? replacement.productColor.product.costPrice,
+      );
       const originalUnitPrice = Number(soldItem.subtotal) / soldItem.quantity;
       const difference = Math.round((replacementPrice - originalUnitPrice) * 100) / 100;
       if (Math.abs(difference) > 0.009) {
@@ -535,6 +538,7 @@ export const createExchange = async (payload: {
         replacementVariant: { connect: { id: replacement.id } },
         quantity: input.quantity,
         unitPriceDifference: difference,
+        replacementUnitCostSnapshot,
       });
       processed.set(soldItem.id, consumed + input.quantity);
     }

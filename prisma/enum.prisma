@@ -44,6 +44,7 @@ enum SaleChannel {
   INSTAGRAM
   TIKTOK
   WHATSAPP
+  WEBSITE
   GOOGLE
   YOUTUBE
   OTHER

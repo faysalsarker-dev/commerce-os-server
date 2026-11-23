@@ -3084,7 +3084,8 @@ export const ExchangeItemScalarFieldEnum = {
   originalVariantId: 'originalVariantId',
   replacementVariantId: 'replacementVariantId',
   quantity: 'quantity',
-  unitPriceDifference: 'unitPriceDifference'
+  unitPriceDifference: 'unitPriceDifference',
+  replacementUnitCostSnapshot: 'replacementUnitCostSnapshot'
 } as const
 
 export type ExchangeItemScalarFieldEnum = (typeof ExchangeItemScalarFieldEnum)[keyof typeof ExchangeItemScalarFieldEnum]
@@ -3357,6 +3358,7 @@ export const SaleItemScalarFieldEnum = {
   productName: 'productName',
   sku: 'sku',
   unitPrice: 'unitPrice',
+  unitCostSnapshot: 'unitCostSnapshot',
   quantity: 'quantity',
   discount: 'discount',
   subtotal: 'subtotal',

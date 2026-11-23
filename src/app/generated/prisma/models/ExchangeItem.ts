@@ -29,11 +29,13 @@ export type AggregateExchangeItem = {
 export type ExchangeItemAvgAggregateOutputType = {
   quantity: number | null
   unitPriceDifference: runtime.Decimal | null
+  replacementUnitCostSnapshot: runtime.Decimal | null
 }
 
 export type ExchangeItemSumAggregateOutputType = {
   quantity: number | null
   unitPriceDifference: runtime.Decimal | null
+  replacementUnitCostSnapshot: runtime.Decimal | null
 }
 
 export type ExchangeItemMinAggregateOutputType = {
@@ -44,6 +46,7 @@ export type ExchangeItemMinAggregateOutputType = {
   replacementVariantId: string | null
   quantity: number | null
   unitPriceDifference: runtime.Decimal | null
+  replacementUnitCostSnapshot: runtime.Decimal | null
 }
 
 export type ExchangeItemMaxAggregateOutputType = {
@@ -54,6 +57,7 @@ export type ExchangeItemMaxAggregateOutputType = {
   replacementVariantId: string | null
   quantity: number | null
   unitPriceDifference: runtime.Decimal | null
+  replacementUnitCostSnapshot: runtime.Decimal | null
 }
 
 export type ExchangeItemCountAggregateOutputType = {
@@ -64,6 +68,7 @@ export type ExchangeItemCountAggregateOutputType = {
   replacementVariantId: number
   quantity: number
   unitPriceDifference: number
+  replacementUnitCostSnapshot: number
   _all: number
 }
 
@@ -71,11 +76,13 @@ export type ExchangeItemCountAggregateOutputType = {
 export type ExchangeItemAvgAggregateInputType = {
   quantity?: true
   unitPriceDifference?: true
+  replacementUnitCostSnapshot?: true
 }
 
 export type ExchangeItemSumAggregateInputType = {
   quantity?: true
   unitPriceDifference?: true
+  replacementUnitCostSnapshot?: true
 }
 
 export type ExchangeItemMinAggregateInputType = {
@@ -86,6 +93,7 @@ export type ExchangeItemMinAggregateInputType = {
   replacementVariantId?: true
   quantity?: true
   unitPriceDifference?: true
+  replacementUnitCostSnapshot?: true
 }
 
 export type ExchangeItemMaxAggregateInputType = {
@@ -96,6 +104,7 @@ export type ExchangeItemMaxAggregateInputType = {
   replacementVariantId?: true
   quantity?: true
   unitPriceDifference?: true
+  replacementUnitCostSnapshot?: true
 }
 
 export type ExchangeItemCountAggregateInputType = {
@@ -106,6 +115,7 @@ export type ExchangeItemCountAggregateInputType = {
   replacementVariantId?: true
   quantity?: true
   unitPriceDifference?: true
+  replacementUnitCostSnapshot?: true
   _all?: true
 }
 
@@ -203,6 +213,7 @@ export type ExchangeItemGroupByOutputType = {
   replacementVariantId: string
   quantity: number
   unitPriceDifference: runtime.Decimal
+  replacementUnitCostSnapshot: runtime.Decimal | null
   _count: ExchangeItemCountAggregateOutputType | null
   _avg: ExchangeItemAvgAggregateOutputType | null
   _sum: ExchangeItemSumAggregateOutputType | null
@@ -236,6 +247,7 @@ export type ExchangeItemWhereInput = {
   replacementVariantId?: Prisma.StringFilter<"ExchangeItem"> | string
   quantity?: Prisma.IntFilter<"ExchangeItem"> | number
   unitPriceDifference?: Prisma.DecimalFilter<"ExchangeItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: Prisma.DecimalNullableFilter<"ExchangeItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   exchange?: Prisma.XOR<Prisma.ExchangeScalarRelationFilter, Prisma.ExchangeWhereInput>
   originalSaleItem?: Prisma.XOR<Prisma.SaleItemScalarRelationFilter, Prisma.SaleItemWhereInput>
   originalVariant?: Prisma.XOR<Prisma.ProductVariantScalarRelationFilter, Prisma.ProductVariantWhereInput>
@@ -250,6 +262,7 @@ export type ExchangeItemOrderByWithRelationInput = {
   replacementVariantId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPriceDifference?: Prisma.SortOrder
+  replacementUnitCostSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   exchange?: Prisma.ExchangeOrderByWithRelationInput
   originalSaleItem?: Prisma.SaleItemOrderByWithRelationInput
   originalVariant?: Prisma.ProductVariantOrderByWithRelationInput
@@ -267,6 +280,7 @@ export type ExchangeItemWhereUniqueInput = Prisma.AtLeast<{
   replacementVariantId?: Prisma.StringFilter<"ExchangeItem"> | string
   quantity?: Prisma.IntFilter<"ExchangeItem"> | number
   unitPriceDifference?: Prisma.DecimalFilter<"ExchangeItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: Prisma.DecimalNullableFilter<"ExchangeItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   exchange?: Prisma.XOR<Prisma.ExchangeScalarRelationFilter, Prisma.ExchangeWhereInput>
   originalSaleItem?: Prisma.XOR<Prisma.SaleItemScalarRelationFilter, Prisma.SaleItemWhereInput>
   originalVariant?: Prisma.XOR<Prisma.ProductVariantScalarRelationFilter, Prisma.ProductVariantWhereInput>
@@ -281,6 +295,7 @@ export type ExchangeItemOrderByWithAggregationInput = {
   replacementVariantId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPriceDifference?: Prisma.SortOrder
+  replacementUnitCostSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ExchangeItemCountOrderByAggregateInput
   _avg?: Prisma.ExchangeItemAvgOrderByAggregateInput
   _max?: Prisma.ExchangeItemMaxOrderByAggregateInput
@@ -299,12 +314,14 @@ export type ExchangeItemScalarWhereWithAggregatesInput = {
   replacementVariantId?: Prisma.StringWithAggregatesFilter<"ExchangeItem"> | string
   quantity?: Prisma.IntWithAggregatesFilter<"ExchangeItem"> | number
   unitPriceDifference?: Prisma.DecimalWithAggregatesFilter<"ExchangeItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: Prisma.DecimalNullableWithAggregatesFilter<"ExchangeItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type ExchangeItemCreateInput = {
   id?: string
   quantity: number
   unitPriceDifference: runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   exchange: Prisma.ExchangeCreateNestedOneWithoutItemsInput
   originalSaleItem: Prisma.SaleItemCreateNestedOneWithoutExchangesFromInput
   originalVariant: Prisma.ProductVariantCreateNestedOneWithoutExchangesOutInput
@@ -319,12 +336,14 @@ export type ExchangeItemUncheckedCreateInput = {
   replacementVariantId: string
   quantity: number
   unitPriceDifference: runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type ExchangeItemUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPriceDifference?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   exchange?: Prisma.ExchangeUpdateOneRequiredWithoutItemsNestedInput
   originalSaleItem?: Prisma.SaleItemUpdateOneRequiredWithoutExchangesFromNestedInput
   originalVariant?: Prisma.ProductVariantUpdateOneRequiredWithoutExchangesOutNestedInput
@@ -339,6 +358,7 @@ export type ExchangeItemUncheckedUpdateInput = {
   replacementVariantId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPriceDifference?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type ExchangeItemCreateManyInput = {
@@ -349,12 +369,14 @@ export type ExchangeItemCreateManyInput = {
   replacementVariantId: string
   quantity: number
   unitPriceDifference: runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type ExchangeItemUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPriceDifference?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type ExchangeItemUncheckedUpdateManyInput = {
@@ -365,6 +387,7 @@ export type ExchangeItemUncheckedUpdateManyInput = {
   replacementVariantId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPriceDifference?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type ExchangeItemListRelationFilter = {
@@ -385,11 +408,13 @@ export type ExchangeItemCountOrderByAggregateInput = {
   replacementVariantId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPriceDifference?: Prisma.SortOrder
+  replacementUnitCostSnapshot?: Prisma.SortOrder
 }
 
 export type ExchangeItemAvgOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   unitPriceDifference?: Prisma.SortOrder
+  replacementUnitCostSnapshot?: Prisma.SortOrder
 }
 
 export type ExchangeItemMaxOrderByAggregateInput = {
@@ -400,6 +425,7 @@ export type ExchangeItemMaxOrderByAggregateInput = {
   replacementVariantId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPriceDifference?: Prisma.SortOrder
+  replacementUnitCostSnapshot?: Prisma.SortOrder
 }
 
 export type ExchangeItemMinOrderByAggregateInput = {
@@ -410,11 +436,13 @@ export type ExchangeItemMinOrderByAggregateInput = {
   replacementVariantId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPriceDifference?: Prisma.SortOrder
+  replacementUnitCostSnapshot?: Prisma.SortOrder
 }
 
 export type ExchangeItemSumOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   unitPriceDifference?: Prisma.SortOrder
+  replacementUnitCostSnapshot?: Prisma.SortOrder
 }
 
 export type ExchangeItemCreateNestedManyWithoutExchangeInput = {
@@ -589,6 +617,7 @@ export type ExchangeItemCreateWithoutExchangeInput = {
   id?: string
   quantity: number
   unitPriceDifference: runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   originalSaleItem: Prisma.SaleItemCreateNestedOneWithoutExchangesFromInput
   originalVariant: Prisma.ProductVariantCreateNestedOneWithoutExchangesOutInput
   replacementVariant: Prisma.ProductVariantCreateNestedOneWithoutExchangesInInput
@@ -601,6 +630,7 @@ export type ExchangeItemUncheckedCreateWithoutExchangeInput = {
   replacementVariantId: string
   quantity: number
   unitPriceDifference: runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type ExchangeItemCreateOrConnectWithoutExchangeInput = {
@@ -640,12 +670,14 @@ export type ExchangeItemScalarWhereInput = {
   replacementVariantId?: Prisma.StringFilter<"ExchangeItem"> | string
   quantity?: Prisma.IntFilter<"ExchangeItem"> | number
   unitPriceDifference?: Prisma.DecimalFilter<"ExchangeItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: Prisma.DecimalNullableFilter<"ExchangeItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type ExchangeItemCreateWithoutOriginalVariantInput = {
   id?: string
   quantity: number
   unitPriceDifference: runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   exchange: Prisma.ExchangeCreateNestedOneWithoutItemsInput
   originalSaleItem: Prisma.SaleItemCreateNestedOneWithoutExchangesFromInput
   replacementVariant: Prisma.ProductVariantCreateNestedOneWithoutExchangesInInput
@@ -658,6 +690,7 @@ export type ExchangeItemUncheckedCreateWithoutOriginalVariantInput = {
   replacementVariantId: string
   quantity: number
   unitPriceDifference: runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type ExchangeItemCreateOrConnectWithoutOriginalVariantInput = {
@@ -674,6 +707,7 @@ export type ExchangeItemCreateWithoutReplacementVariantInput = {
   id?: string
   quantity: number
   unitPriceDifference: runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   exchange: Prisma.ExchangeCreateNestedOneWithoutItemsInput
   originalSaleItem: Prisma.SaleItemCreateNestedOneWithoutExchangesFromInput
   originalVariant: Prisma.ProductVariantCreateNestedOneWithoutExchangesOutInput
@@ -686,6 +720,7 @@ export type ExchangeItemUncheckedCreateWithoutReplacementVariantInput = {
   originalVariantId: string
   quantity: number
   unitPriceDifference: runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type ExchangeItemCreateOrConnectWithoutReplacementVariantInput = {
@@ -734,6 +769,7 @@ export type ExchangeItemCreateWithoutOriginalSaleItemInput = {
   id?: string
   quantity: number
   unitPriceDifference: runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   exchange: Prisma.ExchangeCreateNestedOneWithoutItemsInput
   originalVariant: Prisma.ProductVariantCreateNestedOneWithoutExchangesOutInput
   replacementVariant: Prisma.ProductVariantCreateNestedOneWithoutExchangesInInput
@@ -746,6 +782,7 @@ export type ExchangeItemUncheckedCreateWithoutOriginalSaleItemInput = {
   replacementVariantId: string
   quantity: number
   unitPriceDifference: runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type ExchangeItemCreateOrConnectWithoutOriginalSaleItemInput = {
@@ -781,12 +818,14 @@ export type ExchangeItemCreateManyExchangeInput = {
   replacementVariantId: string
   quantity: number
   unitPriceDifference: runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type ExchangeItemUpdateWithoutExchangeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPriceDifference?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   originalSaleItem?: Prisma.SaleItemUpdateOneRequiredWithoutExchangesFromNestedInput
   originalVariant?: Prisma.ProductVariantUpdateOneRequiredWithoutExchangesOutNestedInput
   replacementVariant?: Prisma.ProductVariantUpdateOneRequiredWithoutExchangesInNestedInput
@@ -799,6 +838,7 @@ export type ExchangeItemUncheckedUpdateWithoutExchangeInput = {
   replacementVariantId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPriceDifference?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type ExchangeItemUncheckedUpdateManyWithoutExchangeInput = {
@@ -808,6 +848,7 @@ export type ExchangeItemUncheckedUpdateManyWithoutExchangeInput = {
   replacementVariantId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPriceDifference?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type ExchangeItemCreateManyOriginalVariantInput = {
@@ -817,6 +858,7 @@ export type ExchangeItemCreateManyOriginalVariantInput = {
   replacementVariantId: string
   quantity: number
   unitPriceDifference: runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type ExchangeItemCreateManyReplacementVariantInput = {
@@ -826,12 +868,14 @@ export type ExchangeItemCreateManyReplacementVariantInput = {
   originalVariantId: string
   quantity: number
   unitPriceDifference: runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type ExchangeItemUpdateWithoutOriginalVariantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPriceDifference?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   exchange?: Prisma.ExchangeUpdateOneRequiredWithoutItemsNestedInput
   originalSaleItem?: Prisma.SaleItemUpdateOneRequiredWithoutExchangesFromNestedInput
   replacementVariant?: Prisma.ProductVariantUpdateOneRequiredWithoutExchangesInNestedInput
@@ -844,6 +888,7 @@ export type ExchangeItemUncheckedUpdateWithoutOriginalVariantInput = {
   replacementVariantId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPriceDifference?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type ExchangeItemUncheckedUpdateManyWithoutOriginalVariantInput = {
@@ -853,12 +898,14 @@ export type ExchangeItemUncheckedUpdateManyWithoutOriginalVariantInput = {
   replacementVariantId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPriceDifference?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type ExchangeItemUpdateWithoutReplacementVariantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPriceDifference?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   exchange?: Prisma.ExchangeUpdateOneRequiredWithoutItemsNestedInput
   originalSaleItem?: Prisma.SaleItemUpdateOneRequiredWithoutExchangesFromNestedInput
   originalVariant?: Prisma.ProductVariantUpdateOneRequiredWithoutExchangesOutNestedInput
@@ -871,6 +918,7 @@ export type ExchangeItemUncheckedUpdateWithoutReplacementVariantInput = {
   originalVariantId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPriceDifference?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type ExchangeItemUncheckedUpdateManyWithoutReplacementVariantInput = {
@@ -880,6 +928,7 @@ export type ExchangeItemUncheckedUpdateManyWithoutReplacementVariantInput = {
   originalVariantId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPriceDifference?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type ExchangeItemCreateManyOriginalSaleItemInput = {
@@ -889,12 +938,14 @@ export type ExchangeItemCreateManyOriginalSaleItemInput = {
   replacementVariantId: string
   quantity: number
   unitPriceDifference: runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type ExchangeItemUpdateWithoutOriginalSaleItemInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPriceDifference?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   exchange?: Prisma.ExchangeUpdateOneRequiredWithoutItemsNestedInput
   originalVariant?: Prisma.ProductVariantUpdateOneRequiredWithoutExchangesOutNestedInput
   replacementVariant?: Prisma.ProductVariantUpdateOneRequiredWithoutExchangesInNestedInput
@@ -907,6 +958,7 @@ export type ExchangeItemUncheckedUpdateWithoutOriginalSaleItemInput = {
   replacementVariantId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPriceDifference?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type ExchangeItemUncheckedUpdateManyWithoutOriginalSaleItemInput = {
@@ -916,6 +968,7 @@ export type ExchangeItemUncheckedUpdateManyWithoutOriginalSaleItemInput = {
   replacementVariantId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPriceDifference?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  replacementUnitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 
@@ -928,6 +981,7 @@ export type ExchangeItemSelect<ExtArgs extends runtime.Types.Extensions.Internal
   replacementVariantId?: boolean
   quantity?: boolean
   unitPriceDifference?: boolean
+  replacementUnitCostSnapshot?: boolean
   exchange?: boolean | Prisma.ExchangeDefaultArgs<ExtArgs>
   originalSaleItem?: boolean | Prisma.SaleItemDefaultArgs<ExtArgs>
   originalVariant?: boolean | Prisma.ProductVariantDefaultArgs<ExtArgs>
@@ -942,6 +996,7 @@ export type ExchangeItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   replacementVariantId?: boolean
   quantity?: boolean
   unitPriceDifference?: boolean
+  replacementUnitCostSnapshot?: boolean
   exchange?: boolean | Prisma.ExchangeDefaultArgs<ExtArgs>
   originalSaleItem?: boolean | Prisma.SaleItemDefaultArgs<ExtArgs>
   originalVariant?: boolean | Prisma.ProductVariantDefaultArgs<ExtArgs>
@@ -956,6 +1011,7 @@ export type ExchangeItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   replacementVariantId?: boolean
   quantity?: boolean
   unitPriceDifference?: boolean
+  replacementUnitCostSnapshot?: boolean
   exchange?: boolean | Prisma.ExchangeDefaultArgs<ExtArgs>
   originalSaleItem?: boolean | Prisma.SaleItemDefaultArgs<ExtArgs>
   originalVariant?: boolean | Prisma.ProductVariantDefaultArgs<ExtArgs>
@@ -970,9 +1026,10 @@ export type ExchangeItemSelectScalar = {
   replacementVariantId?: boolean
   quantity?: boolean
   unitPriceDifference?: boolean
+  replacementUnitCostSnapshot?: boolean
 }
 
-export type ExchangeItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "exchangeId" | "originalSaleItemId" | "originalVariantId" | "replacementVariantId" | "quantity" | "unitPriceDifference", ExtArgs["result"]["exchangeItem"]>
+export type ExchangeItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "exchangeId" | "originalSaleItemId" | "originalVariantId" | "replacementVariantId" | "quantity" | "unitPriceDifference" | "replacementUnitCostSnapshot", ExtArgs["result"]["exchangeItem"]>
 export type ExchangeItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   exchange?: boolean | Prisma.ExchangeDefaultArgs<ExtArgs>
   originalSaleItem?: boolean | Prisma.SaleItemDefaultArgs<ExtArgs>
@@ -1008,6 +1065,7 @@ export type $ExchangeItemPayload<ExtArgs extends runtime.Types.Extensions.Intern
     replacementVariantId: string
     quantity: number
     unitPriceDifference: runtime.Decimal
+    replacementUnitCostSnapshot: runtime.Decimal | null
   }, ExtArgs["result"]["exchangeItem"]>
   composites: {}
 }
@@ -1442,6 +1500,7 @@ export interface ExchangeItemFieldRefs {
   readonly replacementVariantId: Prisma.FieldRef<"ExchangeItem", 'String'>
   readonly quantity: Prisma.FieldRef<"ExchangeItem", 'Int'>
   readonly unitPriceDifference: Prisma.FieldRef<"ExchangeItem", 'Decimal'>
+  readonly replacementUnitCostSnapshot: Prisma.FieldRef<"ExchangeItem", 'Decimal'>
 }
     
 

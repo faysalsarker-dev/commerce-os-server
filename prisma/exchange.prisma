@@ -25,6 +25,7 @@ model ExchangeItem {
   replacementVariant   ProductVariant @relation("ExchangeReplacementVariant", fields: [replacementVariantId], references: [id], onDelete: Restrict)
   quantity             Int
   unitPriceDifference  Decimal        @db.Decimal(10, 2)
+  replacementUnitCostSnapshot Decimal? @db.Decimal(10, 2)
 
   @@index([exchangeId])
   @@index([originalSaleItemId])

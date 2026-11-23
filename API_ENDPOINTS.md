@@ -189,7 +189,48 @@ Salary-list query parameters: `month` (1–12; defaults to current month), `year
 
 ---
 
-## 10. Coupon Endpoints
+## 10. Finance Report Endpoints
+
+| Method | Endpoint | Auth | Use Case |
+|---|---|---|---|
+| GET | `/finance` | `ADMIN`, `SUPER_ADMIN`, `MANAGER` | Return the date-filtered finance dashboard, chart series, top-selling products, payment summaries, expenses by category, refund impact, and customer dues. |
+| GET | `/finance/sales-by-channel` | `ADMIN`, `SUPER_ADMIN`, `MANAGER` | Return sales amount, count, and percentage grouped by channel for a date range. |
+| GET | `/finance/sales-disposition` | `ADMIN`, `SUPER_ADMIN`, `MANAGER` | Return sold-unit disposition (retained, returned, exchanged), rates, and related sales/refund totals. |
+| GET | `/finance/collection-summary` | `ADMIN`, `SUPER_ADMIN`, `MANAGER` | Summarize collected payments by cash, online, and mixed tender using payment date. |
+| GET | `/finance/profitability` | `ADMIN`, `SUPER_ADMIN`, `MANAGER` | Return merchandise sales, refunds, cost of goods sold, gross profit, expenses, and operating profit when cost coverage is complete. |
+| GET | `/finance/rankings/categories` | `ADMIN`, `SUPER_ADMIN`, `MANAGER` | Rank product categories by item sales and units sold. |
+| GET | `/finance/rankings/staff` | `ADMIN`, `SUPER_ADMIN`, `MANAGER` | Rank staff by sales amount, sale count, and average order value. |
+| GET | `/finance/rankings/customers` | `ADMIN`, `SUPER_ADMIN`, `MANAGER` | Rank customers by sales amount, sale count, and average order value. |
+| GET | `/finance/inventory-health` | `ADMIN`, `SUPER_ADMIN`, `MANAGER` | Return low/out-of-stock variants, sales velocity, days of stock remaining, and current-cost inventory valuation. |
+| GET | `/finance/order-operations` | `ADMIN`, `SUPER_ADMIN`, `MANAGER` | Summarize online order and shipment counts by status. |
+| GET | `/finance/expense-monitoring` | `ADMIN`, `SUPER_ADMIN`, `MANAGER` | Return expense totals, category breakdown, highest expenses, and active recurring schedules. |
+
+Supported query parameters:
+
+- `/finance`: `dateFrom`, `dateTo`, `type`, `granularity`, `limit`, `channel`, `soldById`, and `categoryId`
+- `/finance/sales-by-channel`: `dateFrom` and `dateTo` (inclusive)
+- `/finance/sales-disposition`: `dateFrom` and `dateTo` (inclusive, based on sale date)
+- `/finance/collection-summary`, `/finance/profitability`, `/finance/order-operations`: `dateFrom` and `dateTo` (inclusive)
+- `/finance/rankings/categories`, `/finance/rankings/staff`, `/finance/rankings/customers`: `dateFrom`, `dateTo`, and `limit` (1-100; defaults to 10)
+- `/finance/inventory-health`: `dateFrom`, `dateTo`, `limit` (1-100; defaults to 20), and `lowStockThreshold` (defaults to 10)
+- `/finance/expense-monitoring`: `dateFrom`, `dateTo`, and `limit` (1-100; defaults to 10)
+- `dateFrom`: inclusive start date
+- `dateTo`: inclusive end date
+- `type`: `INCOME`, `EXPENSE`, or `BOTH`; defaults to `BOTH`
+- `granularity`: `DAILY` or `MONTHLY`; defaults to `DAILY`
+- `limit`: top-product count between 5 and 50; defaults to 10
+- `channel`: one of the supported sale channels
+- `soldById`: filter by staff member
+- `categoryId`: filter top-selling products by category
+
+If date filters are omitted, date-filtered finance reports use the start of the current UTC month through the current date. Missing dates in the main report chart are returned with zero totals.
+For sales disposition, refunds and completed exchanges linked to sales in the selected range are included even if processed after the range; return and exchange rates are based on sold units. Exchange values are not included because the exchange records do not store replacement-item monetary totals.
+Collection totals use `Payment.paidAt`; `MIX` tender is reported separately because the schema does not identify its cash/online split. Profitability uses sales in the selected range and expenses dated in that range. Profit fields are `null` when historical sale or exchange cost snapshots are missing. Operating profit excludes shipping costs, payment fees, and taxes not recorded as expenses.
+The profitability endpoint requires the `unitCostSnapshot` and `replacementUnitCostSnapshot` schema changes to be migrated before use. Existing sales/exchanges remain uncosted unless their historical costs are backfilled.
+
+---
+
+## 11. Coupon Endpoints
 
 | Method | Endpoint | Auth | Use Case |
 |---|---|---|---|
