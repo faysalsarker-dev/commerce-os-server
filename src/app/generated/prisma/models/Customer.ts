@@ -42,6 +42,8 @@ export type CustomerMinAggregateOutputType = {
   id: string | null
   name: string | null
   phone: string | null
+  email: string | null
+  isMember: boolean | null
   totalOrders: number | null
   totalSpent: runtime.Decimal | null
   totalDue: runtime.Decimal | null
@@ -54,6 +56,8 @@ export type CustomerMaxAggregateOutputType = {
   id: string | null
   name: string | null
   phone: string | null
+  email: string | null
+  isMember: boolean | null
   totalOrders: number | null
   totalSpent: runtime.Decimal | null
   totalDue: runtime.Decimal | null
@@ -66,6 +70,8 @@ export type CustomerCountAggregateOutputType = {
   id: number
   name: number
   phone: number
+  email: number
+  isMember: number
   totalOrders: number
   totalSpent: number
   totalDue: number
@@ -92,6 +98,8 @@ export type CustomerMinAggregateInputType = {
   id?: true
   name?: true
   phone?: true
+  email?: true
+  isMember?: true
   totalOrders?: true
   totalSpent?: true
   totalDue?: true
@@ -104,6 +112,8 @@ export type CustomerMaxAggregateInputType = {
   id?: true
   name?: true
   phone?: true
+  email?: true
+  isMember?: true
   totalOrders?: true
   totalSpent?: true
   totalDue?: true
@@ -116,6 +126,8 @@ export type CustomerCountAggregateInputType = {
   id?: true
   name?: true
   phone?: true
+  email?: true
+  isMember?: true
   totalOrders?: true
   totalSpent?: true
   totalDue?: true
@@ -215,6 +227,8 @@ export type CustomerGroupByOutputType = {
   id: string
   name: string
   phone: string | null
+  email: string | null
+  isMember: boolean
   totalOrders: number
   totalSpent: runtime.Decimal
   totalDue: runtime.Decimal
@@ -250,12 +264,15 @@ export type CustomerWhereInput = {
   id?: Prisma.StringFilter<"Customer"> | string
   name?: Prisma.StringFilter<"Customer"> | string
   phone?: Prisma.StringNullableFilter<"Customer"> | string | null
+  email?: Prisma.StringNullableFilter<"Customer"> | string | null
+  isMember?: Prisma.BoolFilter<"Customer"> | boolean
   totalOrders?: Prisma.IntFilter<"Customer"> | number
   totalSpent?: Prisma.DecimalFilter<"Customer"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalDue?: Prisma.DecimalFilter<"Customer"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   lastPurchaseAt?: Prisma.DateTimeNullableFilter<"Customer"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Customer"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Customer"> | Date | string
+  account?: Prisma.XOR<Prisma.CustomerAccountNullableScalarRelationFilter, Prisma.CustomerAccountWhereInput> | null
   sales?: Prisma.SaleListRelationFilter
   orders?: Prisma.OrderListRelationFilter
   couponUsages?: Prisma.CouponUsageListRelationFilter
@@ -265,12 +282,15 @@ export type CustomerOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
+  isMember?: Prisma.SortOrder
   totalOrders?: Prisma.SortOrder
   totalSpent?: Prisma.SortOrder
   totalDue?: Prisma.SortOrder
   lastPurchaseAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  account?: Prisma.CustomerAccountOrderByWithRelationInput
   sales?: Prisma.SaleOrderByRelationAggregateInput
   orders?: Prisma.OrderOrderByRelationAggregateInput
   couponUsages?: Prisma.CouponUsageOrderByRelationAggregateInput
@@ -279,25 +299,30 @@ export type CustomerOrderByWithRelationInput = {
 export type CustomerWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   phone?: string
+  email?: string
   AND?: Prisma.CustomerWhereInput | Prisma.CustomerWhereInput[]
   OR?: Prisma.CustomerWhereInput[]
   NOT?: Prisma.CustomerWhereInput | Prisma.CustomerWhereInput[]
   name?: Prisma.StringFilter<"Customer"> | string
+  isMember?: Prisma.BoolFilter<"Customer"> | boolean
   totalOrders?: Prisma.IntFilter<"Customer"> | number
   totalSpent?: Prisma.DecimalFilter<"Customer"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalDue?: Prisma.DecimalFilter<"Customer"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   lastPurchaseAt?: Prisma.DateTimeNullableFilter<"Customer"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Customer"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Customer"> | Date | string
+  account?: Prisma.XOR<Prisma.CustomerAccountNullableScalarRelationFilter, Prisma.CustomerAccountWhereInput> | null
   sales?: Prisma.SaleListRelationFilter
   orders?: Prisma.OrderListRelationFilter
   couponUsages?: Prisma.CouponUsageListRelationFilter
-}, "id" | "phone">
+}, "id" | "phone" | "email">
 
 export type CustomerOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
+  isMember?: Prisma.SortOrder
   totalOrders?: Prisma.SortOrder
   totalSpent?: Prisma.SortOrder
   totalDue?: Prisma.SortOrder
@@ -318,6 +343,8 @@ export type CustomerScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Customer"> | string
   name?: Prisma.StringWithAggregatesFilter<"Customer"> | string
   phone?: Prisma.StringNullableWithAggregatesFilter<"Customer"> | string | null
+  email?: Prisma.StringNullableWithAggregatesFilter<"Customer"> | string | null
+  isMember?: Prisma.BoolWithAggregatesFilter<"Customer"> | boolean
   totalOrders?: Prisma.IntWithAggregatesFilter<"Customer"> | number
   totalSpent?: Prisma.DecimalWithAggregatesFilter<"Customer"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalDue?: Prisma.DecimalWithAggregatesFilter<"Customer"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -330,12 +357,15 @@ export type CustomerCreateInput = {
   id?: string
   name: string
   phone?: string | null
+  email?: string | null
+  isMember?: boolean
   totalOrders?: number
   totalSpent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalDue?: runtime.Decimal | runtime.DecimalJsLike | number | string
   lastPurchaseAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  account?: Prisma.CustomerAccountCreateNestedOneWithoutCustomerInput
   sales?: Prisma.SaleCreateNestedManyWithoutCustomerInput
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
   couponUsages?: Prisma.CouponUsageCreateNestedManyWithoutCustomerInput
@@ -345,12 +375,15 @@ export type CustomerUncheckedCreateInput = {
   id?: string
   name: string
   phone?: string | null
+  email?: string | null
+  isMember?: boolean
   totalOrders?: number
   totalSpent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalDue?: runtime.Decimal | runtime.DecimalJsLike | number | string
   lastPurchaseAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  account?: Prisma.CustomerAccountUncheckedCreateNestedOneWithoutCustomerInput
   sales?: Prisma.SaleUncheckedCreateNestedManyWithoutCustomerInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
   couponUsages?: Prisma.CouponUsageUncheckedCreateNestedManyWithoutCustomerInput
@@ -360,12 +393,15 @@ export type CustomerUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalOrders?: Prisma.IntFieldUpdateOperationsInput | number
   totalSpent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalDue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   lastPurchaseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  account?: Prisma.CustomerAccountUpdateOneWithoutCustomerNestedInput
   sales?: Prisma.SaleUpdateManyWithoutCustomerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
   couponUsages?: Prisma.CouponUsageUpdateManyWithoutCustomerNestedInput
@@ -375,12 +411,15 @@ export type CustomerUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalOrders?: Prisma.IntFieldUpdateOperationsInput | number
   totalSpent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalDue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   lastPurchaseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  account?: Prisma.CustomerAccountUncheckedUpdateOneWithoutCustomerNestedInput
   sales?: Prisma.SaleUncheckedUpdateManyWithoutCustomerNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   couponUsages?: Prisma.CouponUsageUncheckedUpdateManyWithoutCustomerNestedInput
@@ -390,6 +429,8 @@ export type CustomerCreateManyInput = {
   id?: string
   name: string
   phone?: string | null
+  email?: string | null
+  isMember?: boolean
   totalOrders?: number
   totalSpent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalDue?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -402,6 +443,8 @@ export type CustomerUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalOrders?: Prisma.IntFieldUpdateOperationsInput | number
   totalSpent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalDue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -414,6 +457,8 @@ export type CustomerUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalOrders?: Prisma.IntFieldUpdateOperationsInput | number
   totalSpent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalDue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -431,6 +476,8 @@ export type CustomerCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  email?: Prisma.SortOrder
+  isMember?: Prisma.SortOrder
   totalOrders?: Prisma.SortOrder
   totalSpent?: Prisma.SortOrder
   totalDue?: Prisma.SortOrder
@@ -449,6 +496,8 @@ export type CustomerMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  email?: Prisma.SortOrder
+  isMember?: Prisma.SortOrder
   totalOrders?: Prisma.SortOrder
   totalSpent?: Prisma.SortOrder
   totalDue?: Prisma.SortOrder
@@ -461,6 +510,8 @@ export type CustomerMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  email?: Prisma.SortOrder
+  isMember?: Prisma.SortOrder
   totalOrders?: Prisma.SortOrder
   totalSpent?: Prisma.SortOrder
   totalDue?: Prisma.SortOrder
@@ -494,6 +545,20 @@ export type CustomerUpdateOneWithoutCouponUsagesNestedInput = {
   delete?: Prisma.CustomerWhereInput | boolean
   connect?: Prisma.CustomerWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerUpdateToOneWithWhereWithoutCouponUsagesInput, Prisma.CustomerUpdateWithoutCouponUsagesInput>, Prisma.CustomerUncheckedUpdateWithoutCouponUsagesInput>
+}
+
+export type CustomerCreateNestedOneWithoutAccountInput = {
+  create?: Prisma.XOR<Prisma.CustomerCreateWithoutAccountInput, Prisma.CustomerUncheckedCreateWithoutAccountInput>
+  connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutAccountInput
+  connect?: Prisma.CustomerWhereUniqueInput
+}
+
+export type CustomerUpdateOneRequiredWithoutAccountNestedInput = {
+  create?: Prisma.XOR<Prisma.CustomerCreateWithoutAccountInput, Prisma.CustomerUncheckedCreateWithoutAccountInput>
+  connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutAccountInput
+  upsert?: Prisma.CustomerUpsertWithoutAccountInput
+  connect?: Prisma.CustomerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerUpdateToOneWithWhereWithoutAccountInput, Prisma.CustomerUpdateWithoutAccountInput>, Prisma.CustomerUncheckedUpdateWithoutAccountInput>
 }
 
 export type CustomerCreateNestedOneWithoutOrdersInput = {
@@ -530,12 +595,15 @@ export type CustomerCreateWithoutCouponUsagesInput = {
   id?: string
   name: string
   phone?: string | null
+  email?: string | null
+  isMember?: boolean
   totalOrders?: number
   totalSpent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalDue?: runtime.Decimal | runtime.DecimalJsLike | number | string
   lastPurchaseAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  account?: Prisma.CustomerAccountCreateNestedOneWithoutCustomerInput
   sales?: Prisma.SaleCreateNestedManyWithoutCustomerInput
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
 }
@@ -544,12 +612,15 @@ export type CustomerUncheckedCreateWithoutCouponUsagesInput = {
   id?: string
   name: string
   phone?: string | null
+  email?: string | null
+  isMember?: boolean
   totalOrders?: number
   totalSpent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalDue?: runtime.Decimal | runtime.DecimalJsLike | number | string
   lastPurchaseAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  account?: Prisma.CustomerAccountUncheckedCreateNestedOneWithoutCustomerInput
   sales?: Prisma.SaleUncheckedCreateNestedManyWithoutCustomerInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
 }
@@ -574,12 +645,15 @@ export type CustomerUpdateWithoutCouponUsagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalOrders?: Prisma.IntFieldUpdateOperationsInput | number
   totalSpent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalDue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   lastPurchaseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  account?: Prisma.CustomerAccountUpdateOneWithoutCustomerNestedInput
   sales?: Prisma.SaleUpdateManyWithoutCustomerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
 }
@@ -588,6 +662,92 @@ export type CustomerUncheckedUpdateWithoutCouponUsagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totalOrders?: Prisma.IntFieldUpdateOperationsInput | number
+  totalSpent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalDue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  lastPurchaseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  account?: Prisma.CustomerAccountUncheckedUpdateOneWithoutCustomerNestedInput
+  sales?: Prisma.SaleUncheckedUpdateManyWithoutCustomerNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
+}
+
+export type CustomerCreateWithoutAccountInput = {
+  id?: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  isMember?: boolean
+  totalOrders?: number
+  totalSpent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalDue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  lastPurchaseAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sales?: Prisma.SaleCreateNestedManyWithoutCustomerInput
+  orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
+  couponUsages?: Prisma.CouponUsageCreateNestedManyWithoutCustomerInput
+}
+
+export type CustomerUncheckedCreateWithoutAccountInput = {
+  id?: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  isMember?: boolean
+  totalOrders?: number
+  totalSpent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalDue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  lastPurchaseAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sales?: Prisma.SaleUncheckedCreateNestedManyWithoutCustomerInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
+  couponUsages?: Prisma.CouponUsageUncheckedCreateNestedManyWithoutCustomerInput
+}
+
+export type CustomerCreateOrConnectWithoutAccountInput = {
+  where: Prisma.CustomerWhereUniqueInput
+  create: Prisma.XOR<Prisma.CustomerCreateWithoutAccountInput, Prisma.CustomerUncheckedCreateWithoutAccountInput>
+}
+
+export type CustomerUpsertWithoutAccountInput = {
+  update: Prisma.XOR<Prisma.CustomerUpdateWithoutAccountInput, Prisma.CustomerUncheckedUpdateWithoutAccountInput>
+  create: Prisma.XOR<Prisma.CustomerCreateWithoutAccountInput, Prisma.CustomerUncheckedCreateWithoutAccountInput>
+  where?: Prisma.CustomerWhereInput
+}
+
+export type CustomerUpdateToOneWithWhereWithoutAccountInput = {
+  where?: Prisma.CustomerWhereInput
+  data: Prisma.XOR<Prisma.CustomerUpdateWithoutAccountInput, Prisma.CustomerUncheckedUpdateWithoutAccountInput>
+}
+
+export type CustomerUpdateWithoutAccountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totalOrders?: Prisma.IntFieldUpdateOperationsInput | number
+  totalSpent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalDue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  lastPurchaseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sales?: Prisma.SaleUpdateManyWithoutCustomerNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
+  couponUsages?: Prisma.CouponUsageUpdateManyWithoutCustomerNestedInput
+}
+
+export type CustomerUncheckedUpdateWithoutAccountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalOrders?: Prisma.IntFieldUpdateOperationsInput | number
   totalSpent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalDue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -596,18 +756,22 @@ export type CustomerUncheckedUpdateWithoutCouponUsagesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sales?: Prisma.SaleUncheckedUpdateManyWithoutCustomerNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
+  couponUsages?: Prisma.CouponUsageUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateWithoutOrdersInput = {
   id?: string
   name: string
   phone?: string | null
+  email?: string | null
+  isMember?: boolean
   totalOrders?: number
   totalSpent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalDue?: runtime.Decimal | runtime.DecimalJsLike | number | string
   lastPurchaseAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  account?: Prisma.CustomerAccountCreateNestedOneWithoutCustomerInput
   sales?: Prisma.SaleCreateNestedManyWithoutCustomerInput
   couponUsages?: Prisma.CouponUsageCreateNestedManyWithoutCustomerInput
 }
@@ -616,12 +780,15 @@ export type CustomerUncheckedCreateWithoutOrdersInput = {
   id?: string
   name: string
   phone?: string | null
+  email?: string | null
+  isMember?: boolean
   totalOrders?: number
   totalSpent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalDue?: runtime.Decimal | runtime.DecimalJsLike | number | string
   lastPurchaseAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  account?: Prisma.CustomerAccountUncheckedCreateNestedOneWithoutCustomerInput
   sales?: Prisma.SaleUncheckedCreateNestedManyWithoutCustomerInput
   couponUsages?: Prisma.CouponUsageUncheckedCreateNestedManyWithoutCustomerInput
 }
@@ -646,12 +813,15 @@ export type CustomerUpdateWithoutOrdersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalOrders?: Prisma.IntFieldUpdateOperationsInput | number
   totalSpent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalDue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   lastPurchaseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  account?: Prisma.CustomerAccountUpdateOneWithoutCustomerNestedInput
   sales?: Prisma.SaleUpdateManyWithoutCustomerNestedInput
   couponUsages?: Prisma.CouponUsageUpdateManyWithoutCustomerNestedInput
 }
@@ -660,12 +830,15 @@ export type CustomerUncheckedUpdateWithoutOrdersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalOrders?: Prisma.IntFieldUpdateOperationsInput | number
   totalSpent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalDue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   lastPurchaseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  account?: Prisma.CustomerAccountUncheckedUpdateOneWithoutCustomerNestedInput
   sales?: Prisma.SaleUncheckedUpdateManyWithoutCustomerNestedInput
   couponUsages?: Prisma.CouponUsageUncheckedUpdateManyWithoutCustomerNestedInput
 }
@@ -674,12 +847,15 @@ export type CustomerCreateWithoutSalesInput = {
   id?: string
   name: string
   phone?: string | null
+  email?: string | null
+  isMember?: boolean
   totalOrders?: number
   totalSpent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalDue?: runtime.Decimal | runtime.DecimalJsLike | number | string
   lastPurchaseAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  account?: Prisma.CustomerAccountCreateNestedOneWithoutCustomerInput
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
   couponUsages?: Prisma.CouponUsageCreateNestedManyWithoutCustomerInput
 }
@@ -688,12 +864,15 @@ export type CustomerUncheckedCreateWithoutSalesInput = {
   id?: string
   name: string
   phone?: string | null
+  email?: string | null
+  isMember?: boolean
   totalOrders?: number
   totalSpent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalDue?: runtime.Decimal | runtime.DecimalJsLike | number | string
   lastPurchaseAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  account?: Prisma.CustomerAccountUncheckedCreateNestedOneWithoutCustomerInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
   couponUsages?: Prisma.CouponUsageUncheckedCreateNestedManyWithoutCustomerInput
 }
@@ -718,12 +897,15 @@ export type CustomerUpdateWithoutSalesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalOrders?: Prisma.IntFieldUpdateOperationsInput | number
   totalSpent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalDue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   lastPurchaseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  account?: Prisma.CustomerAccountUpdateOneWithoutCustomerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
   couponUsages?: Prisma.CouponUsageUpdateManyWithoutCustomerNestedInput
 }
@@ -732,12 +914,15 @@ export type CustomerUncheckedUpdateWithoutSalesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalOrders?: Prisma.IntFieldUpdateOperationsInput | number
   totalSpent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalDue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   lastPurchaseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  account?: Prisma.CustomerAccountUncheckedUpdateOneWithoutCustomerNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   couponUsages?: Prisma.CouponUsageUncheckedUpdateManyWithoutCustomerNestedInput
 }
@@ -795,12 +980,15 @@ export type CustomerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   id?: boolean
   name?: boolean
   phone?: boolean
+  email?: boolean
+  isMember?: boolean
   totalOrders?: boolean
   totalSpent?: boolean
   totalDue?: boolean
   lastPurchaseAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  account?: boolean | Prisma.Customer$accountArgs<ExtArgs>
   sales?: boolean | Prisma.Customer$salesArgs<ExtArgs>
   orders?: boolean | Prisma.Customer$ordersArgs<ExtArgs>
   couponUsages?: boolean | Prisma.Customer$couponUsagesArgs<ExtArgs>
@@ -811,6 +999,8 @@ export type CustomerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   id?: boolean
   name?: boolean
   phone?: boolean
+  email?: boolean
+  isMember?: boolean
   totalOrders?: boolean
   totalSpent?: boolean
   totalDue?: boolean
@@ -823,6 +1013,8 @@ export type CustomerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   id?: boolean
   name?: boolean
   phone?: boolean
+  email?: boolean
+  isMember?: boolean
   totalOrders?: boolean
   totalSpent?: boolean
   totalDue?: boolean
@@ -835,6 +1027,8 @@ export type CustomerSelectScalar = {
   id?: boolean
   name?: boolean
   phone?: boolean
+  email?: boolean
+  isMember?: boolean
   totalOrders?: boolean
   totalSpent?: boolean
   totalDue?: boolean
@@ -843,8 +1037,9 @@ export type CustomerSelectScalar = {
   updatedAt?: boolean
 }
 
-export type CustomerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "phone" | "totalOrders" | "totalSpent" | "totalDue" | "lastPurchaseAt" | "createdAt" | "updatedAt", ExtArgs["result"]["customer"]>
+export type CustomerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "phone" | "email" | "isMember" | "totalOrders" | "totalSpent" | "totalDue" | "lastPurchaseAt" | "createdAt" | "updatedAt", ExtArgs["result"]["customer"]>
 export type CustomerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  account?: boolean | Prisma.Customer$accountArgs<ExtArgs>
   sales?: boolean | Prisma.Customer$salesArgs<ExtArgs>
   orders?: boolean | Prisma.Customer$ordersArgs<ExtArgs>
   couponUsages?: boolean | Prisma.Customer$couponUsagesArgs<ExtArgs>
@@ -856,6 +1051,7 @@ export type CustomerIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
 export type $CustomerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Customer"
   objects: {
+    account: Prisma.$CustomerAccountPayload<ExtArgs> | null
     sales: Prisma.$SalePayload<ExtArgs>[]
     orders: Prisma.$OrderPayload<ExtArgs>[]
     couponUsages: Prisma.$CouponUsagePayload<ExtArgs>[]
@@ -864,6 +1060,8 @@ export type $CustomerPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     id: string
     name: string
     phone: string | null
+    email: string | null
+    isMember: boolean
     totalOrders: number
     totalSpent: runtime.Decimal
     totalDue: runtime.Decimal
@@ -1264,6 +1462,7 @@ readonly fields: CustomerFieldRefs;
  */
 export interface Prisma__CustomerClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  account<T extends Prisma.Customer$accountArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$accountArgs<ExtArgs>>): Prisma.Prisma__CustomerAccountClient<runtime.Types.Result.GetResult<Prisma.$CustomerAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   sales<T extends Prisma.Customer$salesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$salesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orders<T extends Prisma.Customer$ordersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$ordersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   couponUsages<T extends Prisma.Customer$couponUsagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$couponUsagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CouponUsagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1299,6 +1498,8 @@ export interface CustomerFieldRefs {
   readonly id: Prisma.FieldRef<"Customer", 'String'>
   readonly name: Prisma.FieldRef<"Customer", 'String'>
   readonly phone: Prisma.FieldRef<"Customer", 'String'>
+  readonly email: Prisma.FieldRef<"Customer", 'String'>
+  readonly isMember: Prisma.FieldRef<"Customer", 'Boolean'>
   readonly totalOrders: Prisma.FieldRef<"Customer", 'Int'>
   readonly totalSpent: Prisma.FieldRef<"Customer", 'Decimal'>
   readonly totalDue: Prisma.FieldRef<"Customer", 'Decimal'>
@@ -1695,6 +1896,25 @@ export type CustomerDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Limit how many Customers to delete.
    */
   limit?: number
+}
+
+/**
+ * Customer.account
+ */
+export type Customer$accountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CustomerAccount
+   */
+  select?: Prisma.CustomerAccountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CustomerAccount
+   */
+  omit?: Prisma.CustomerAccountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CustomerAccountInclude<ExtArgs> | null
+  where?: Prisma.CustomerAccountWhereInput
 }
 
 /**

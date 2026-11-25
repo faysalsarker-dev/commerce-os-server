@@ -393,6 +393,7 @@ export const ModelName = {
   ShipmentEvent: 'ShipmentEvent',
   WebhookLog: 'WebhookLog',
   Customer: 'Customer',
+  CustomerAccount: 'CustomerAccount',
   Exchange: 'Exchange',
   ExchangeItem: 'ExchangeItem',
   ExpenseCategory: 'ExpenseCategory',
@@ -432,7 +433,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "campaign" | "category" | "coupon" | "couponUsage" | "courierAccount" | "shipment" | "shipmentEvent" | "webhookLog" | "customer" | "exchange" | "exchangeItem" | "expenseCategory" | "expenseSchedule" | "expense" | "messagingConnection" | "messagingConversation" | "message" | "order" | "orderStatusHistory" | "payment" | "product" | "productColor" | "productVariant" | "stockMovement" | "refund" | "refundPayment" | "refundItem" | "sale" | "saleItem" | "size" | "user" | "employeeDetail" | "salaryRecord"
+    modelProps: "campaign" | "category" | "coupon" | "couponUsage" | "courierAccount" | "shipment" | "shipmentEvent" | "webhookLog" | "customer" | "customerAccount" | "exchange" | "exchangeItem" | "expenseCategory" | "expenseSchedule" | "expense" | "messagingConnection" | "messagingConversation" | "message" | "order" | "orderStatusHistory" | "payment" | "product" | "productColor" | "productVariant" | "stockMovement" | "refund" | "refundPayment" | "refundItem" | "sale" | "saleItem" | "size" | "user" | "employeeDetail" | "salaryRecord"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1099,6 +1100,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.CustomerCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.CustomerCountAggregateOutputType> | number
+        }
+      }
+    }
+    CustomerAccount: {
+      payload: Prisma.$CustomerAccountPayload<ExtArgs>
+      fields: Prisma.CustomerAccountFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CustomerAccountFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerAccountPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CustomerAccountFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerAccountPayload>
+        }
+        findFirst: {
+          args: Prisma.CustomerAccountFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerAccountPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CustomerAccountFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerAccountPayload>
+        }
+        findMany: {
+          args: Prisma.CustomerAccountFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerAccountPayload>[]
+        }
+        create: {
+          args: Prisma.CustomerAccountCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerAccountPayload>
+        }
+        createMany: {
+          args: Prisma.CustomerAccountCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CustomerAccountCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerAccountPayload>[]
+        }
+        delete: {
+          args: Prisma.CustomerAccountDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerAccountPayload>
+        }
+        update: {
+          args: Prisma.CustomerAccountUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerAccountPayload>
+        }
+        deleteMany: {
+          args: Prisma.CustomerAccountDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CustomerAccountUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CustomerAccountUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerAccountPayload>[]
+        }
+        upsert: {
+          args: Prisma.CustomerAccountUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerAccountPayload>
+        }
+        aggregate: {
+          args: Prisma.CustomerAccountAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCustomerAccount>
+        }
+        groupBy: {
+          args: Prisma.CustomerAccountGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CustomerAccountGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CustomerAccountCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CustomerAccountCountAggregateOutputType> | number
         }
       }
     }
@@ -3054,6 +3129,8 @@ export const CustomerScalarFieldEnum = {
   id: 'id',
   name: 'name',
   phone: 'phone',
+  email: 'email',
+  isMember: 'isMember',
   totalOrders: 'totalOrders',
   totalSpent: 'totalSpent',
   totalDue: 'totalDue',
@@ -3063,6 +3140,21 @@ export const CustomerScalarFieldEnum = {
 } as const
 
 export type CustomerScalarFieldEnum = (typeof CustomerScalarFieldEnum)[keyof typeof CustomerScalarFieldEnum]
+
+
+export const CustomerAccountScalarFieldEnum = {
+  customerId: 'customerId',
+  password: 'password',
+  phoneVerified: 'phoneVerified',
+  emailVerified: 'emailVerified',
+  isActive: 'isActive',
+  otp: 'otp',
+  otpExpiresAt: 'otpExpiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CustomerAccountScalarFieldEnum = (typeof CustomerAccountScalarFieldEnum)[keyof typeof CustomerAccountScalarFieldEnum]
 
 
 export const ExchangeScalarFieldEnum = {
@@ -3961,6 +4053,7 @@ export type GlobalOmitConfig = {
   shipmentEvent?: Prisma.ShipmentEventOmit
   webhookLog?: Prisma.WebhookLogOmit
   customer?: Prisma.CustomerOmit
+  customerAccount?: Prisma.CustomerAccountOmit
   exchange?: Prisma.ExchangeOmit
   exchangeItem?: Prisma.ExchangeItemOmit
   expenseCategory?: Prisma.ExpenseCategoryOmit

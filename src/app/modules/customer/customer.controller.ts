@@ -82,6 +82,54 @@ export const recordCustomerPayment = catchAsync(
   },
 );
 
+export const registerCustomer = catchAsync(async (req, res) => {
+  const c = await CustomerService.registerCustomer(req.body);
+  sendResponse(res, { statusCode: HttpStatus.CREATED, success: true, message: "Registered", data: c });
+});
+export const sendOtp = catchAsync(async (req, res) => {
+  const r = await CustomerService.sendOtp(req.body.phone);
+  sendResponse(res, { statusCode: HttpStatus.OK, success: true, message: "OTP sent", data: r });
+});
+export const verifyOtp = catchAsync(async (req, res) => {
+  const c = await CustomerService.verifyOtp(req.body.phone, req.body.otp);
+  sendResponse(res, { statusCode: HttpStatus.OK, success: true, message: "Verified", data: c });
+});
+export const loginCustomer = catchAsync(async (req, res) => {
+  const r = await CustomerService.loginCustomer(req.body.phone);
+  sendResponse(res, { statusCode: HttpStatus.OK, success: true, message: "Logged in", data: r });
+});
+
+export const forgotPassword = catchAsync(async (req, res) => {
+  await CustomerService.forgotCustomerPassword(req.body.identifier);
+  sendResponse(res, {
+    statusCode: HttpStatus.OK,
+    success: true,
+    message: "Password reset OTP sent to the account email",
+    data: null,
+  });
+});
+
+export const resetPassword = catchAsync(async (req, res) => {
+  await CustomerService.resetCustomerPassword(
+    req.body.identifier,
+    req.body.otp,
+    req.body.newPassword,
+  );
+  sendResponse(res, {
+    statusCode: HttpStatus.OK,
+    success: true,
+    message: "Password reset successfully",
+    data: null,
+  });
+});
+
+
+
+export const getCustomerMe = catchAsync(async (req, res) => {
+  const c = await CustomerService.getCustomerMe(req.user.id);
+  sendResponse(res, { statusCode: HttpStatus.OK, success: true, message: "Me", data: c });
+});
+
 export const deleteCustomer = catchAsync(async (req: Request, res: Response) => {
   const customer = await CustomerService.deleteCustomerById(
     req.params.id as string,

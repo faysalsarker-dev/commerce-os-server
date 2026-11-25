@@ -2,7 +2,7 @@ import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "./app/generated/prisma/client";
-import { Role, StockMovementType } from "./app/generated/prisma/enums";
+import { Role, StockMovementType, SalaryStatus, ExpenseFrequency, Platform, DiscountType, SaleChannel, SaleStatus, PaymentStatus, PaymentMethod, OrderStatus, CourierProvider, ShipmentStatus, MessagingPlatform, MessagingDirection, MessagingDeliveryStatus } from "./app/generated/prisma/enums";
 
 const databaseUrl = process.env.DATABASE_URL;
 const superAdminEmail =
@@ -524,7 +524,7 @@ async function seed(): Promise<void> {
     }
 
     const hashedPassword = await bcrypt.hash(superAdminPassword, 10);
-    await prisma.user.upsert({
+    const superAdmin = await prisma.user.upsert({
       where: { email: superAdminEmail },
       create: {
         name: "Super Admin",
@@ -540,8 +540,174 @@ async function seed(): Promise<void> {
       },
     });
 
+    // Demo staff accounts all use SUPER_ADMIN_PASSWORD from the environment.
+    const staff = [];
+    for (const person of [
+      { name: "Admin User", email: "admin@gmail.com", role: Role.ADMIN },
+      { name: "Store Manager", email: "manager@gmail.com", role: Role.MANAGER },
+      { name: "Marketing User", email: "marketer@gmail.com", role: Role.MARKETER },
+      { name: "Sales User", email: "salesman@gmail.com", role: Role.SALESMAN },
+    ]) {
+      staff.push(await prisma.user.upsert({
+        where: { email: person.email },
+        create: { ...person, password: hashedPassword },
+        update: { ...person, password: hashedPassword, status: "ACTIVE" },
+      }));
+    }
+    for (const [index, user] of staff.entries()) {
+      await prisma.employeeDetail.upsert({
+        where: { userId: user.id },
+        create: { userId: user.id, designation: ["Administrator", "Store Manager", "Marketing Specialist", "Sales Associate"][index], joinDate: new Date("2024-01-01"), baseSalary: [60000, 45000, 35000, 30000][index], address: "Dhaka, Bangladesh" },
+        update: {},
+      });
+      await prisma.salaryRecord.upsert({
+        where: { userId_month_year: { userId: user.id, month: 1, year: 2026 } },
+        create: { userId: user.id, month: 1, year: 2026, baseSalary: [60000, 45000, 35000, 30000][index], netPay: [60000, 45000, 35000, 30000][index], status: SalaryStatus.PENDING, notes: "Demo payroll" },
+        update: {},
+      });
+    }
+
+    const customers = [];
+    for (const [index, customer] of [
+      { name: "Samira Rahman", phone: "+8801700000001" },
+      { name: "Arif Hasan", phone: "+8801700000002" },
+      { name: "Nadia Islam", phone: "+8801700000003" },
+    ].entries()) {
+      customers.push(await prisma.customer.upsert({
+        where: { phone: customer.phone },
+        create: { ...customer, totalOrders: index + 1, totalSpent: 0, totalDue: 0 },
+        update: { name: customer.name },
+      }));
+    }
+    const campaign = await prisma.campaign.upsert({
+      where: { trackingCode: "DEMO-2026" },
+      create: { name: "Demo Social Campaign", platform: Platform.FACEBOOK, trackingCode: "DEMO-2026", isActive: true },
+      update: { name: "Demo Social Campaign", isActive: true },
+    });
+    const coupon = await prisma.coupon.upsert({
+      where: { code: "WELCOME10" },
+      create: { code: "WELCOME10", title: "Welcome discount", discountType: DiscountType.PERCENTAGE, discountValue: 10, maxDiscountAmount: 500, createdById: superAdmin.id },
+      update: { title: "Welcome discount", createdById: superAdmin.id },
+    });
+
+    const expenseCategories = [];
+    for (const name of ["Rent", "Utilities", "Marketing"]) {
+      expenseCategories.push(await prisma.expenseCategory.upsert({ where: { name }, create: { name, description: `Demo ${name.toLowerCase()} expenses` }, update: {} }));
+    }
+    for (let i = 0; i < expenseCategories.length; i++) {
+      const category = expenseCategories[i];
+      const schedule = await prisma.expenseSchedule.upsert({
+        where: { categoryId: category.id },
+        create: { categoryId: category.id, frequency: ExpenseFrequency.MONTHLY, dueDateEnabled: true, daysOfMonth: [1], expectedAmount: [30000, 5000, 10000][i], startDate: new Date("2026-01-01"), reminderEnabled: true },
+        update: {},
+      });
+      await prisma.expense.upsert({
+        where: { id: `demo-expense-${i + 1}` },
+        create: { id: `demo-expense-${i + 1}`, categoryId: category.id, scheduleId: schedule.id, campaignId: i === 2 ? campaign.id : undefined, amount: [30000, 5000, 10000][i], expenseDate: new Date("2026-01-05"), description: `Demo ${category.name.toLowerCase()} payment` },
+        update: { categoryId: category.id, scheduleId: schedule.id, amount: [30000, 5000, 10000][i] },
+      });
+    }
+
+    const variants = await prisma.productVariant.findMany({ include: { productColor: { include: { product: true } }, size: true }, take: 20 });
+    if (variants.length > 0) {
+      for (let i = 0; i < 3; i++) {
+        const variant = variants[i % variants.length];
+        const customer = customers[i];
+        const seller = staff[3];
+        const saleId = `demo-sale-${i + 1}`;
+        const price = Number(variant.productColor.product.sellingPrice);
+        const qty = 1;
+        const subtotal = price * qty;
+        const total = subtotal;
+        const sale = await prisma.sale.upsert({
+          where: { invoiceNo: `DEMO-INV-000${i + 1}` },
+          create: { id: saleId, invoiceNo: `DEMO-INV-000${i + 1}`, customerId: customer.id, soldById: seller.id, channel: i === 0 ? SaleChannel.OFFLINE : SaleChannel.FACEBOOK, status: SaleStatus.COMPLETED, subtotal, total, paidAmount: total, dueAmount: 0, paymentStatus: PaymentStatus.PAID, couponId: i === 0 ? coupon.id : undefined, campaignId: i === 1 ? campaign.id : undefined, items: { create: { variantId: variant.id, productName: variant.productColor.product.name, sku: variant.sku, unitPrice: price, unitCostSnapshot: variant.productColor.product.costPrice, quantity: qty, subtotal } } },
+          update: {},
+        });
+        await prisma.payment.upsert({
+          where: { id: `demo-payment-${i + 1}` },
+          create: { id: `demo-payment-${i + 1}`, saleId: sale.id, method: [PaymentMethod.CASH, PaymentMethod.BKASH, PaymentMethod.CARD][i], amount: total, receivedById: seller.id },
+          update: { saleId: sale.id, amount: total },
+        });
+        if (i === 0) {
+          const saleItem = await prisma.saleItem.findFirst({ where: { saleId: sale.id } });
+          if (saleItem) {
+            const refund = await prisma.refund.upsert({
+              where: { id: "demo-refund-1" },
+              create: { id: "demo-refund-1", saleId: sale.id, amount: price, method: PaymentMethod.CASH, reason: "Demo return", processedById: superAdmin.id },
+              update: { saleId: sale.id, amount: price },
+            });
+            await prisma.refundItem.upsert({
+              where: { id: "demo-refund-item-1" },
+              create: { id: "demo-refund-item-1", refundId: refund.id, saleItemId: saleItem.id, variantId: variant.id, quantity: 1, amount: price },
+              update: { refundId: refund.id, saleItemId: saleItem.id, amount: price },
+            });
+            await prisma.refundPayment.upsert({
+              where: { id: "demo-refund-payment-1" },
+              create: { id: "demo-refund-payment-1", refundId: refund.id, method: PaymentMethod.CASH, amount: price },
+              update: { refundId: refund.id, amount: price },
+            });
+            await prisma.exchange.upsert({
+              where: { id: "demo-exchange-1" },
+              create: { id: "demo-exchange-1", saleId: sale.id, reason: "Demo size exchange", processedById: seller.id, items: { create: { originalSaleItemId: saleItem.id, originalVariantId: variant.id, replacementVariantId: variants[(i + 1) % variants.length].id, quantity: 1, unitPriceDifference: 0 } } },
+              update: { saleId: sale.id },
+            });
+            await prisma.couponUsage.upsert({
+              where: { saleId: sale.id },
+              create: { couponId: coupon.id, saleId: sale.id, customerId: customer.id, discountAmount: 0 },
+              update: { couponId: coupon.id, customerId: customer.id },
+            });
+          }
+        }
+        if (i < 2) {
+          const order = await prisma.order.upsert({
+            where: { saleId: sale.id },
+            create: { customerId: customer.id, saleId: sale.id, status: OrderStatus.COMPLETED },
+            update: { status: OrderStatus.COMPLETED },
+          });
+          await prisma.orderStatusHistory.upsert({
+            where: { id: `demo-order-history-${i + 1}` },
+            create: { id: `demo-order-history-${i + 1}`, orderId: order.id, status: OrderStatus.COMPLETED, changedById: seller.id, note: "Demo order completed" },
+            update: { orderId: order.id, status: OrderStatus.COMPLETED },
+          });
+          const courier = await prisma.courierAccount.upsert({
+            where: { provider_label: { provider: i === 0 ? CourierProvider.PATHAO : CourierProvider.STEADFAST, label: `Demo Courier ${i + 1}` } },
+            create: { provider: i === 0 ? CourierProvider.PATHAO : CourierProvider.STEADFAST, label: `Demo Courier ${i + 1}`, credentials: "{}", isDefault: i === 0 },
+            update: { isActive: true },
+          });
+          const shipment = await prisma.shipment.upsert({
+            where: { id: `demo-shipment-${i + 1}` },
+            create: { id: `demo-shipment-${i + 1}`, orderId: order.id, courierAccountId: courier.id, provider: courier.provider, consignmentId: `DEMO-CONS-${i + 1}`, trackingCode: `DEMO-TRACK-${i + 1}`, status: ShipmentStatus.DELIVERED, codAmount: total, deliveryCharge: 80 },
+            update: { orderId: order.id, status: ShipmentStatus.DELIVERED },
+          });
+          await prisma.shipmentEvent.upsert({ where: { id: `demo-shipment-event-${i + 1}` }, create: { id: `demo-shipment-event-${i + 1}`, shipmentId: shipment.id, status: ShipmentStatus.DELIVERED, rawStatus: "Delivered" }, update: { shipmentId: shipment.id, status: ShipmentStatus.DELIVERED } });
+          await prisma.webhookLog.upsert({
+            where: { provider_eventKey: { provider: courier.provider, eventKey: `demo-event-${i + 1}` } },
+            create: { provider: courier.provider, accountId: courier.id, eventKey: `demo-event-${i + 1}`, payload: { status: "delivered", demo: true }, valid: true, processed: true },
+            update: { accountId: courier.id, processed: true },
+          });
+        }
+      }
+    }
+
+    const connection = await prisma.messagingConnection.upsert({
+      where: { platform_providerAccountId: { platform: MessagingPlatform.MESSENGER, providerAccountId: "demo-page-001" } },
+      create: { platform: MessagingPlatform.MESSENGER, providerAccountId: "demo-page-001", accountName: "Demo Store Page", accessTokenCiphertext: "demo-token-not-valid", grantedScopes: [] },
+      update: { accountName: "Demo Store Page" },
+    });
+    const conversation = await prisma.messagingConversation.upsert({
+      where: { connectionId_providerConversationId: { connectionId: connection.id, providerConversationId: "demo-thread-001" } },
+      create: { connectionId: connection.id, providerConversationId: "demo-thread-001", participantId: "demo-customer-001", participantName: customers[0].name },
+      update: { participantName: customers[0].name },
+    });
+    await prisma.message.upsert({
+      where: { conversationId_providerMessageId: { conversationId: conversation.id, providerMessageId: "demo-message-001" } },
+      create: { conversationId: conversation.id, providerMessageId: "demo-message-001", direction: MessagingDirection.INBOUND, deliveryStatus: MessagingDeliveryStatus.RECEIVED, text: "Do you have this in medium?", sentAt: new Date("2026-01-10"), expiresAt: new Date("2027-01-10") },
+      update: { text: "Do you have this in medium?" },
+    });
+
     console.info(
-      `Seeded ${categories.length} categories, ${sizes.length} sizes, ${products.length} products, and super admin ${superAdminEmail}.`,
+      `Seeded ${categories.length} categories, ${sizes.length} sizes, ${products.length} products, one super admin, and demo records. Staff password is SUPER_ADMIN_PASSWORD.`,
     );
   } finally {
     await prisma.$disconnect();

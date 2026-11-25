@@ -39,15 +39,12 @@ enum ProductStatus {
 enum SaleChannel {
   ONLINE
   OFFLINE
-  SOCIAL
   FACEBOOK
   INSTAGRAM
   TIKTOK
   WHATSAPP
   WEBSITE
-  GOOGLE
-  YOUTUBE
-  OTHER
+
 }
 
 enum SaleStatus {

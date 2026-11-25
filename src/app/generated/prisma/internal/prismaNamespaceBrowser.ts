@@ -60,6 +60,7 @@ export const ModelName = {
   ShipmentEvent: 'ShipmentEvent',
   WebhookLog: 'WebhookLog',
   Customer: 'Customer',
+  CustomerAccount: 'CustomerAccount',
   Exchange: 'Exchange',
   ExchangeItem: 'ExchangeItem',
   ExpenseCategory: 'ExpenseCategory',
@@ -239,6 +240,8 @@ export const CustomerScalarFieldEnum = {
   id: 'id',
   name: 'name',
   phone: 'phone',
+  email: 'email',
+  isMember: 'isMember',
   totalOrders: 'totalOrders',
   totalSpent: 'totalSpent',
   totalDue: 'totalDue',
@@ -248,6 +251,21 @@ export const CustomerScalarFieldEnum = {
 } as const
 
 export type CustomerScalarFieldEnum = (typeof CustomerScalarFieldEnum)[keyof typeof CustomerScalarFieldEnum]
+
+
+export const CustomerAccountScalarFieldEnum = {
+  customerId: 'customerId',
+  password: 'password',
+  phoneVerified: 'phoneVerified',
+  emailVerified: 'emailVerified',
+  isActive: 'isActive',
+  otp: 'otp',
+  otpExpiresAt: 'otpExpiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CustomerAccountScalarFieldEnum = (typeof CustomerAccountScalarFieldEnum)[keyof typeof CustomerAccountScalarFieldEnum]
 
 
 export const ExchangeScalarFieldEnum = {

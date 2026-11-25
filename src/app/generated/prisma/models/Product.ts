@@ -254,6 +254,8 @@ export type ProductWhereInput = {
   isWebsiteVisible?: Prisma.BoolFilter<"Product"> | boolean
   category?: Prisma.XOR<Prisma.CategoryNullableScalarRelationFilter, Prisma.CategoryWhereInput> | null
   colors?: Prisma.ProductColorListRelationFilter
+  favoritedBy?: Prisma.CustomerAccountListRelationFilter
+  inCartOf?: Prisma.CustomerAccountListRelationFilter
 }
 
 export type ProductOrderByWithRelationInput = {
@@ -268,6 +270,8 @@ export type ProductOrderByWithRelationInput = {
   isWebsiteVisible?: Prisma.SortOrder
   category?: Prisma.CategoryOrderByWithRelationInput
   colors?: Prisma.ProductColorOrderByRelationAggregateInput
+  favoritedBy?: Prisma.CustomerAccountOrderByRelationAggregateInput
+  inCartOf?: Prisma.CustomerAccountOrderByRelationAggregateInput
 }
 
 export type ProductWhereUniqueInput = Prisma.AtLeast<{
@@ -285,6 +289,8 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   isWebsiteVisible?: Prisma.BoolFilter<"Product"> | boolean
   category?: Prisma.XOR<Prisma.CategoryNullableScalarRelationFilter, Prisma.CategoryWhereInput> | null
   colors?: Prisma.ProductColorListRelationFilter
+  favoritedBy?: Prisma.CustomerAccountListRelationFilter
+  inCartOf?: Prisma.CustomerAccountListRelationFilter
 }, "id">
 
 export type ProductOrderByWithAggregationInput = {
@@ -330,6 +336,8 @@ export type ProductCreateInput = {
   isWebsiteVisible?: boolean
   category?: Prisma.CategoryCreateNestedOneWithoutProductsInput
   colors?: Prisma.ProductColorCreateNestedManyWithoutProductInput
+  favoritedBy?: Prisma.CustomerAccountCreateNestedManyWithoutFavoriteInput
+  inCartOf?: Prisma.CustomerAccountCreateNestedManyWithoutCartItemsInput
 }
 
 export type ProductUncheckedCreateInput = {
@@ -343,6 +351,8 @@ export type ProductUncheckedCreateInput = {
   updatedAt?: Date | string
   isWebsiteVisible?: boolean
   colors?: Prisma.ProductColorUncheckedCreateNestedManyWithoutProductInput
+  favoritedBy?: Prisma.CustomerAccountUncheckedCreateNestedManyWithoutFavoriteInput
+  inCartOf?: Prisma.CustomerAccountUncheckedCreateNestedManyWithoutCartItemsInput
 }
 
 export type ProductUpdateInput = {
@@ -356,6 +366,8 @@ export type ProductUpdateInput = {
   isWebsiteVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   category?: Prisma.CategoryUpdateOneWithoutProductsNestedInput
   colors?: Prisma.ProductColorUpdateManyWithoutProductNestedInput
+  favoritedBy?: Prisma.CustomerAccountUpdateManyWithoutFavoriteNestedInput
+  inCartOf?: Prisma.CustomerAccountUpdateManyWithoutCartItemsNestedInput
 }
 
 export type ProductUncheckedUpdateInput = {
@@ -369,6 +381,8 @@ export type ProductUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isWebsiteVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   colors?: Prisma.ProductColorUncheckedUpdateManyWithoutProductNestedInput
+  favoritedBy?: Prisma.CustomerAccountUncheckedUpdateManyWithoutFavoriteNestedInput
+  inCartOf?: Prisma.CustomerAccountUncheckedUpdateManyWithoutCartItemsNestedInput
 }
 
 export type ProductCreateManyInput = {
@@ -509,6 +523,82 @@ export type ProductUncheckedUpdateManyWithoutCategoryNestedInput = {
   deleteMany?: Prisma.ProductScalarWhereInput | Prisma.ProductScalarWhereInput[]
 }
 
+export type ProductCreateNestedManyWithoutFavoritedByInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutFavoritedByInput, Prisma.ProductUncheckedCreateWithoutFavoritedByInput> | Prisma.ProductCreateWithoutFavoritedByInput[] | Prisma.ProductUncheckedCreateWithoutFavoritedByInput[]
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutFavoritedByInput | Prisma.ProductCreateOrConnectWithoutFavoritedByInput[]
+  connect?: Prisma.ProductWhereUniqueInput | Prisma.ProductWhereUniqueInput[]
+}
+
+export type ProductCreateNestedManyWithoutInCartOfInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutInCartOfInput, Prisma.ProductUncheckedCreateWithoutInCartOfInput> | Prisma.ProductCreateWithoutInCartOfInput[] | Prisma.ProductUncheckedCreateWithoutInCartOfInput[]
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutInCartOfInput | Prisma.ProductCreateOrConnectWithoutInCartOfInput[]
+  connect?: Prisma.ProductWhereUniqueInput | Prisma.ProductWhereUniqueInput[]
+}
+
+export type ProductUncheckedCreateNestedManyWithoutFavoritedByInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutFavoritedByInput, Prisma.ProductUncheckedCreateWithoutFavoritedByInput> | Prisma.ProductCreateWithoutFavoritedByInput[] | Prisma.ProductUncheckedCreateWithoutFavoritedByInput[]
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutFavoritedByInput | Prisma.ProductCreateOrConnectWithoutFavoritedByInput[]
+  connect?: Prisma.ProductWhereUniqueInput | Prisma.ProductWhereUniqueInput[]
+}
+
+export type ProductUncheckedCreateNestedManyWithoutInCartOfInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutInCartOfInput, Prisma.ProductUncheckedCreateWithoutInCartOfInput> | Prisma.ProductCreateWithoutInCartOfInput[] | Prisma.ProductUncheckedCreateWithoutInCartOfInput[]
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutInCartOfInput | Prisma.ProductCreateOrConnectWithoutInCartOfInput[]
+  connect?: Prisma.ProductWhereUniqueInput | Prisma.ProductWhereUniqueInput[]
+}
+
+export type ProductUpdateManyWithoutFavoritedByNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutFavoritedByInput, Prisma.ProductUncheckedCreateWithoutFavoritedByInput> | Prisma.ProductCreateWithoutFavoritedByInput[] | Prisma.ProductUncheckedCreateWithoutFavoritedByInput[]
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutFavoritedByInput | Prisma.ProductCreateOrConnectWithoutFavoritedByInput[]
+  upsert?: Prisma.ProductUpsertWithWhereUniqueWithoutFavoritedByInput | Prisma.ProductUpsertWithWhereUniqueWithoutFavoritedByInput[]
+  set?: Prisma.ProductWhereUniqueInput | Prisma.ProductWhereUniqueInput[]
+  disconnect?: Prisma.ProductWhereUniqueInput | Prisma.ProductWhereUniqueInput[]
+  delete?: Prisma.ProductWhereUniqueInput | Prisma.ProductWhereUniqueInput[]
+  connect?: Prisma.ProductWhereUniqueInput | Prisma.ProductWhereUniqueInput[]
+  update?: Prisma.ProductUpdateWithWhereUniqueWithoutFavoritedByInput | Prisma.ProductUpdateWithWhereUniqueWithoutFavoritedByInput[]
+  updateMany?: Prisma.ProductUpdateManyWithWhereWithoutFavoritedByInput | Prisma.ProductUpdateManyWithWhereWithoutFavoritedByInput[]
+  deleteMany?: Prisma.ProductScalarWhereInput | Prisma.ProductScalarWhereInput[]
+}
+
+export type ProductUpdateManyWithoutInCartOfNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutInCartOfInput, Prisma.ProductUncheckedCreateWithoutInCartOfInput> | Prisma.ProductCreateWithoutInCartOfInput[] | Prisma.ProductUncheckedCreateWithoutInCartOfInput[]
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutInCartOfInput | Prisma.ProductCreateOrConnectWithoutInCartOfInput[]
+  upsert?: Prisma.ProductUpsertWithWhereUniqueWithoutInCartOfInput | Prisma.ProductUpsertWithWhereUniqueWithoutInCartOfInput[]
+  set?: Prisma.ProductWhereUniqueInput | Prisma.ProductWhereUniqueInput[]
+  disconnect?: Prisma.ProductWhereUniqueInput | Prisma.ProductWhereUniqueInput[]
+  delete?: Prisma.ProductWhereUniqueInput | Prisma.ProductWhereUniqueInput[]
+  connect?: Prisma.ProductWhereUniqueInput | Prisma.ProductWhereUniqueInput[]
+  update?: Prisma.ProductUpdateWithWhereUniqueWithoutInCartOfInput | Prisma.ProductUpdateWithWhereUniqueWithoutInCartOfInput[]
+  updateMany?: Prisma.ProductUpdateManyWithWhereWithoutInCartOfInput | Prisma.ProductUpdateManyWithWhereWithoutInCartOfInput[]
+  deleteMany?: Prisma.ProductScalarWhereInput | Prisma.ProductScalarWhereInput[]
+}
+
+export type ProductUncheckedUpdateManyWithoutFavoritedByNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutFavoritedByInput, Prisma.ProductUncheckedCreateWithoutFavoritedByInput> | Prisma.ProductCreateWithoutFavoritedByInput[] | Prisma.ProductUncheckedCreateWithoutFavoritedByInput[]
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutFavoritedByInput | Prisma.ProductCreateOrConnectWithoutFavoritedByInput[]
+  upsert?: Prisma.ProductUpsertWithWhereUniqueWithoutFavoritedByInput | Prisma.ProductUpsertWithWhereUniqueWithoutFavoritedByInput[]
+  set?: Prisma.ProductWhereUniqueInput | Prisma.ProductWhereUniqueInput[]
+  disconnect?: Prisma.ProductWhereUniqueInput | Prisma.ProductWhereUniqueInput[]
+  delete?: Prisma.ProductWhereUniqueInput | Prisma.ProductWhereUniqueInput[]
+  connect?: Prisma.ProductWhereUniqueInput | Prisma.ProductWhereUniqueInput[]
+  update?: Prisma.ProductUpdateWithWhereUniqueWithoutFavoritedByInput | Prisma.ProductUpdateWithWhereUniqueWithoutFavoritedByInput[]
+  updateMany?: Prisma.ProductUpdateManyWithWhereWithoutFavoritedByInput | Prisma.ProductUpdateManyWithWhereWithoutFavoritedByInput[]
+  deleteMany?: Prisma.ProductScalarWhereInput | Prisma.ProductScalarWhereInput[]
+}
+
+export type ProductUncheckedUpdateManyWithoutInCartOfNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutInCartOfInput, Prisma.ProductUncheckedCreateWithoutInCartOfInput> | Prisma.ProductCreateWithoutInCartOfInput[] | Prisma.ProductUncheckedCreateWithoutInCartOfInput[]
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutInCartOfInput | Prisma.ProductCreateOrConnectWithoutInCartOfInput[]
+  upsert?: Prisma.ProductUpsertWithWhereUniqueWithoutInCartOfInput | Prisma.ProductUpsertWithWhereUniqueWithoutInCartOfInput[]
+  set?: Prisma.ProductWhereUniqueInput | Prisma.ProductWhereUniqueInput[]
+  disconnect?: Prisma.ProductWhereUniqueInput | Prisma.ProductWhereUniqueInput[]
+  delete?: Prisma.ProductWhereUniqueInput | Prisma.ProductWhereUniqueInput[]
+  connect?: Prisma.ProductWhereUniqueInput | Prisma.ProductWhereUniqueInput[]
+  update?: Prisma.ProductUpdateWithWhereUniqueWithoutInCartOfInput | Prisma.ProductUpdateWithWhereUniqueWithoutInCartOfInput[]
+  updateMany?: Prisma.ProductUpdateManyWithWhereWithoutInCartOfInput | Prisma.ProductUpdateManyWithWhereWithoutInCartOfInput[]
+  deleteMany?: Prisma.ProductScalarWhereInput | Prisma.ProductScalarWhereInput[]
+}
+
 export type ProductCreateNestedOneWithoutColorsInput = {
   create?: Prisma.XOR<Prisma.ProductCreateWithoutColorsInput, Prisma.ProductUncheckedCreateWithoutColorsInput>
   connectOrCreate?: Prisma.ProductCreateOrConnectWithoutColorsInput
@@ -533,6 +623,8 @@ export type ProductCreateWithoutCategoryInput = {
   updatedAt?: Date | string
   isWebsiteVisible?: boolean
   colors?: Prisma.ProductColorCreateNestedManyWithoutProductInput
+  favoritedBy?: Prisma.CustomerAccountCreateNestedManyWithoutFavoriteInput
+  inCartOf?: Prisma.CustomerAccountCreateNestedManyWithoutCartItemsInput
 }
 
 export type ProductUncheckedCreateWithoutCategoryInput = {
@@ -545,6 +637,8 @@ export type ProductUncheckedCreateWithoutCategoryInput = {
   updatedAt?: Date | string
   isWebsiteVisible?: boolean
   colors?: Prisma.ProductColorUncheckedCreateNestedManyWithoutProductInput
+  favoritedBy?: Prisma.CustomerAccountUncheckedCreateNestedManyWithoutFavoriteInput
+  inCartOf?: Prisma.CustomerAccountUncheckedCreateNestedManyWithoutCartItemsInput
 }
 
 export type ProductCreateOrConnectWithoutCategoryInput = {
@@ -588,6 +682,104 @@ export type ProductScalarWhereInput = {
   isWebsiteVisible?: Prisma.BoolFilter<"Product"> | boolean
 }
 
+export type ProductCreateWithoutFavoritedByInput = {
+  id?: string
+  name: string
+  description?: string | null
+  costPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sellingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  isWebsiteVisible?: boolean
+  category?: Prisma.CategoryCreateNestedOneWithoutProductsInput
+  colors?: Prisma.ProductColorCreateNestedManyWithoutProductInput
+  inCartOf?: Prisma.CustomerAccountCreateNestedManyWithoutCartItemsInput
+}
+
+export type ProductUncheckedCreateWithoutFavoritedByInput = {
+  id?: string
+  name: string
+  description?: string | null
+  categoryId?: string | null
+  costPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sellingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  isWebsiteVisible?: boolean
+  colors?: Prisma.ProductColorUncheckedCreateNestedManyWithoutProductInput
+  inCartOf?: Prisma.CustomerAccountUncheckedCreateNestedManyWithoutCartItemsInput
+}
+
+export type ProductCreateOrConnectWithoutFavoritedByInput = {
+  where: Prisma.ProductWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductCreateWithoutFavoritedByInput, Prisma.ProductUncheckedCreateWithoutFavoritedByInput>
+}
+
+export type ProductCreateWithoutInCartOfInput = {
+  id?: string
+  name: string
+  description?: string | null
+  costPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sellingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  isWebsiteVisible?: boolean
+  category?: Prisma.CategoryCreateNestedOneWithoutProductsInput
+  colors?: Prisma.ProductColorCreateNestedManyWithoutProductInput
+  favoritedBy?: Prisma.CustomerAccountCreateNestedManyWithoutFavoriteInput
+}
+
+export type ProductUncheckedCreateWithoutInCartOfInput = {
+  id?: string
+  name: string
+  description?: string | null
+  categoryId?: string | null
+  costPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sellingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  isWebsiteVisible?: boolean
+  colors?: Prisma.ProductColorUncheckedCreateNestedManyWithoutProductInput
+  favoritedBy?: Prisma.CustomerAccountUncheckedCreateNestedManyWithoutFavoriteInput
+}
+
+export type ProductCreateOrConnectWithoutInCartOfInput = {
+  where: Prisma.ProductWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductCreateWithoutInCartOfInput, Prisma.ProductUncheckedCreateWithoutInCartOfInput>
+}
+
+export type ProductUpsertWithWhereUniqueWithoutFavoritedByInput = {
+  where: Prisma.ProductWhereUniqueInput
+  update: Prisma.XOR<Prisma.ProductUpdateWithoutFavoritedByInput, Prisma.ProductUncheckedUpdateWithoutFavoritedByInput>
+  create: Prisma.XOR<Prisma.ProductCreateWithoutFavoritedByInput, Prisma.ProductUncheckedCreateWithoutFavoritedByInput>
+}
+
+export type ProductUpdateWithWhereUniqueWithoutFavoritedByInput = {
+  where: Prisma.ProductWhereUniqueInput
+  data: Prisma.XOR<Prisma.ProductUpdateWithoutFavoritedByInput, Prisma.ProductUncheckedUpdateWithoutFavoritedByInput>
+}
+
+export type ProductUpdateManyWithWhereWithoutFavoritedByInput = {
+  where: Prisma.ProductScalarWhereInput
+  data: Prisma.XOR<Prisma.ProductUpdateManyMutationInput, Prisma.ProductUncheckedUpdateManyWithoutFavoritedByInput>
+}
+
+export type ProductUpsertWithWhereUniqueWithoutInCartOfInput = {
+  where: Prisma.ProductWhereUniqueInput
+  update: Prisma.XOR<Prisma.ProductUpdateWithoutInCartOfInput, Prisma.ProductUncheckedUpdateWithoutInCartOfInput>
+  create: Prisma.XOR<Prisma.ProductCreateWithoutInCartOfInput, Prisma.ProductUncheckedCreateWithoutInCartOfInput>
+}
+
+export type ProductUpdateWithWhereUniqueWithoutInCartOfInput = {
+  where: Prisma.ProductWhereUniqueInput
+  data: Prisma.XOR<Prisma.ProductUpdateWithoutInCartOfInput, Prisma.ProductUncheckedUpdateWithoutInCartOfInput>
+}
+
+export type ProductUpdateManyWithWhereWithoutInCartOfInput = {
+  where: Prisma.ProductScalarWhereInput
+  data: Prisma.XOR<Prisma.ProductUpdateManyMutationInput, Prisma.ProductUncheckedUpdateManyWithoutInCartOfInput>
+}
+
 export type ProductCreateWithoutColorsInput = {
   id?: string
   name: string
@@ -598,6 +790,8 @@ export type ProductCreateWithoutColorsInput = {
   updatedAt?: Date | string
   isWebsiteVisible?: boolean
   category?: Prisma.CategoryCreateNestedOneWithoutProductsInput
+  favoritedBy?: Prisma.CustomerAccountCreateNestedManyWithoutFavoriteInput
+  inCartOf?: Prisma.CustomerAccountCreateNestedManyWithoutCartItemsInput
 }
 
 export type ProductUncheckedCreateWithoutColorsInput = {
@@ -610,6 +804,8 @@ export type ProductUncheckedCreateWithoutColorsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   isWebsiteVisible?: boolean
+  favoritedBy?: Prisma.CustomerAccountUncheckedCreateNestedManyWithoutFavoriteInput
+  inCartOf?: Prisma.CustomerAccountUncheckedCreateNestedManyWithoutCartItemsInput
 }
 
 export type ProductCreateOrConnectWithoutColorsInput = {
@@ -638,6 +834,8 @@ export type ProductUpdateWithoutColorsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isWebsiteVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   category?: Prisma.CategoryUpdateOneWithoutProductsNestedInput
+  favoritedBy?: Prisma.CustomerAccountUpdateManyWithoutFavoriteNestedInput
+  inCartOf?: Prisma.CustomerAccountUpdateManyWithoutCartItemsNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutColorsInput = {
@@ -650,6 +848,8 @@ export type ProductUncheckedUpdateWithoutColorsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isWebsiteVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  favoritedBy?: Prisma.CustomerAccountUncheckedUpdateManyWithoutFavoriteNestedInput
+  inCartOf?: Prisma.CustomerAccountUncheckedUpdateManyWithoutCartItemsNestedInput
 }
 
 export type ProductCreateManyCategoryInput = {
@@ -673,6 +873,8 @@ export type ProductUpdateWithoutCategoryInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isWebsiteVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   colors?: Prisma.ProductColorUpdateManyWithoutProductNestedInput
+  favoritedBy?: Prisma.CustomerAccountUpdateManyWithoutFavoriteNestedInput
+  inCartOf?: Prisma.CustomerAccountUpdateManyWithoutCartItemsNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutCategoryInput = {
@@ -685,12 +887,94 @@ export type ProductUncheckedUpdateWithoutCategoryInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isWebsiteVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   colors?: Prisma.ProductColorUncheckedUpdateManyWithoutProductNestedInput
+  favoritedBy?: Prisma.CustomerAccountUncheckedUpdateManyWithoutFavoriteNestedInput
+  inCartOf?: Prisma.CustomerAccountUncheckedUpdateManyWithoutCartItemsNestedInput
 }
 
 export type ProductUncheckedUpdateManyWithoutCategoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sellingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isWebsiteVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+}
+
+export type ProductUpdateWithoutFavoritedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sellingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isWebsiteVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  category?: Prisma.CategoryUpdateOneWithoutProductsNestedInput
+  colors?: Prisma.ProductColorUpdateManyWithoutProductNestedInput
+  inCartOf?: Prisma.CustomerAccountUpdateManyWithoutCartItemsNestedInput
+}
+
+export type ProductUncheckedUpdateWithoutFavoritedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sellingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isWebsiteVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  colors?: Prisma.ProductColorUncheckedUpdateManyWithoutProductNestedInput
+  inCartOf?: Prisma.CustomerAccountUncheckedUpdateManyWithoutCartItemsNestedInput
+}
+
+export type ProductUncheckedUpdateManyWithoutFavoritedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sellingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isWebsiteVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+}
+
+export type ProductUpdateWithoutInCartOfInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sellingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isWebsiteVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  category?: Prisma.CategoryUpdateOneWithoutProductsNestedInput
+  colors?: Prisma.ProductColorUpdateManyWithoutProductNestedInput
+  favoritedBy?: Prisma.CustomerAccountUpdateManyWithoutFavoriteNestedInput
+}
+
+export type ProductUncheckedUpdateWithoutInCartOfInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sellingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isWebsiteVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  colors?: Prisma.ProductColorUncheckedUpdateManyWithoutProductNestedInput
+  favoritedBy?: Prisma.CustomerAccountUncheckedUpdateManyWithoutFavoriteNestedInput
+}
+
+export type ProductUncheckedUpdateManyWithoutInCartOfInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   sellingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -705,10 +989,14 @@ export type ProductUncheckedUpdateManyWithoutCategoryInput = {
 
 export type ProductCountOutputType = {
   colors: number
+  favoritedBy: number
+  inCartOf: number
 }
 
 export type ProductCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   colors?: boolean | ProductCountOutputTypeCountColorsArgs
+  favoritedBy?: boolean | ProductCountOutputTypeCountFavoritedByArgs
+  inCartOf?: boolean | ProductCountOutputTypeCountInCartOfArgs
 }
 
 /**
@@ -728,6 +1016,20 @@ export type ProductCountOutputTypeCountColorsArgs<ExtArgs extends runtime.Types.
   where?: Prisma.ProductColorWhereInput
 }
 
+/**
+ * ProductCountOutputType without action
+ */
+export type ProductCountOutputTypeCountFavoritedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CustomerAccountWhereInput
+}
+
+/**
+ * ProductCountOutputType without action
+ */
+export type ProductCountOutputTypeCountInCartOfArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CustomerAccountWhereInput
+}
+
 
 export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -741,6 +1043,8 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   isWebsiteVisible?: boolean
   category?: boolean | Prisma.Product$categoryArgs<ExtArgs>
   colors?: boolean | Prisma.Product$colorsArgs<ExtArgs>
+  favoritedBy?: boolean | Prisma.Product$favoritedByArgs<ExtArgs>
+  inCartOf?: boolean | Prisma.Product$inCartOfArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["product"]>
 
@@ -786,6 +1090,8 @@ export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
 export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.Product$categoryArgs<ExtArgs>
   colors?: boolean | Prisma.Product$colorsArgs<ExtArgs>
+  favoritedBy?: boolean | Prisma.Product$favoritedByArgs<ExtArgs>
+  inCartOf?: boolean | Prisma.Product$inCartOfArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProductIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -800,6 +1106,8 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     category: Prisma.$CategoryPayload<ExtArgs> | null
     colors: Prisma.$ProductColorPayload<ExtArgs>[]
+    favoritedBy: Prisma.$CustomerAccountPayload<ExtArgs>[]
+    inCartOf: Prisma.$CustomerAccountPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1207,6 +1515,8 @@ export interface Prisma__ProductClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   category<T extends Prisma.Product$categoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$categoryArgs<ExtArgs>>): Prisma.Prisma__CategoryClient<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   colors<T extends Prisma.Product$colorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$colorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductColorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  favoritedBy<T extends Prisma.Product$favoritedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$favoritedByArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  inCartOf<T extends Prisma.Product$inCartOfArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$inCartOfArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1686,6 +1996,54 @@ export type Product$colorsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.ProductColorScalarFieldEnum | Prisma.ProductColorScalarFieldEnum[]
+}
+
+/**
+ * Product.favoritedBy
+ */
+export type Product$favoritedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CustomerAccount
+   */
+  select?: Prisma.CustomerAccountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CustomerAccount
+   */
+  omit?: Prisma.CustomerAccountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CustomerAccountInclude<ExtArgs> | null
+  where?: Prisma.CustomerAccountWhereInput
+  orderBy?: Prisma.CustomerAccountOrderByWithRelationInput | Prisma.CustomerAccountOrderByWithRelationInput[]
+  cursor?: Prisma.CustomerAccountWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CustomerAccountScalarFieldEnum | Prisma.CustomerAccountScalarFieldEnum[]
+}
+
+/**
+ * Product.inCartOf
+ */
+export type Product$inCartOfArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CustomerAccount
+   */
+  select?: Prisma.CustomerAccountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CustomerAccount
+   */
+  omit?: Prisma.CustomerAccountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CustomerAccountInclude<ExtArgs> | null
+  where?: Prisma.CustomerAccountWhereInput
+  orderBy?: Prisma.CustomerAccountOrderByWithRelationInput | Prisma.CustomerAccountOrderByWithRelationInput[]
+  cursor?: Prisma.CustomerAccountWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CustomerAccountScalarFieldEnum | Prisma.CustomerAccountScalarFieldEnum[]
 }
 
 /**

@@ -10,9 +10,11 @@ model Product {
   sellingPrice Decimal   @db.Decimal(10, 2)   // default price, can be overridden per variant if needed
 
   colors       ProductColor[]
+  favoritedBy  CustomerAccount[] @relation("CustomerFavorite")
+  inCartOf     CustomerAccount[] @relation("CustomerCartItem")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
+  
   isWebsiteVisible Boolean @default(true)
   @@index([isWebsiteVisible])
   @@index([categoryId])

@@ -42,6 +42,9 @@ app.get("/", (_req: Request, res: Response) => {
   });
 });
 
+
+
+
 app.use("/api/v1", router);
 
 app.use((req: Request, _res: Response, next: NextFunction) => {

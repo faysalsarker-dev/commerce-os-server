@@ -58,15 +58,11 @@ export type ProductStatus = (typeof ProductStatus)[keyof typeof ProductStatus]
 export const SaleChannel = {
   ONLINE: 'ONLINE',
   OFFLINE: 'OFFLINE',
-  SOCIAL: 'SOCIAL',
   FACEBOOK: 'FACEBOOK',
   INSTAGRAM: 'INSTAGRAM',
   TIKTOK: 'TIKTOK',
   WHATSAPP: 'WHATSAPP',
-  WEBSITE: 'WEBSITE',
-  GOOGLE: 'GOOGLE',
-  YOUTUBE: 'YOUTUBE',
-  OTHER: 'OTHER'
+  WEBSITE: 'WEBSITE'
 } as const
 
 export type SaleChannel = (typeof SaleChannel)[keyof typeof SaleChannel]

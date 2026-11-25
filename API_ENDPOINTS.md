@@ -131,6 +131,8 @@ Existing single `paymentMethod` checkout and `method` refund requests remain sup
 | PATCH | `/customer/:id` | No | Update the customer's name or phone number. |
 | POST | `/customer/:id/payments` | Yes | Record a payment against one of the customer's sales with an outstanding balance. Requires `saleId`, `amount`, and `method`; optionally accepts `reference` and `notes`. The payment, sale balance/status, and customer due total are updated atomically. |
 | DELETE | `/customer/:id` | No | Delete a customer only if they have no sales; customers with sales are retained so their history remains accessible. |
+| POST | `/customer/forgot-password` | No | Send a 6-digit password-reset OTP to the email address on the customer account (customer may be looked up by email or phone). Request body: `{ "identifier": "email-or-phone" }`. |
+| PATCH | `/customer/reset-password` | No | Set a new customer password using the emailed OTP. Request body: `{ "identifier": "email-or-phone", "otp": "123456", "newPassword": "..." }`. OTPs expire after 10 minutes. |
 
 Example due-payment request:
 

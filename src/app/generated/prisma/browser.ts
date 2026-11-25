@@ -63,6 +63,11 @@ export type WebhookLog = Prisma.WebhookLogModel
  */
 export type Customer = Prisma.CustomerModel
 /**
+ * Model CustomerAccount
+ * 
+ */
+export type CustomerAccount = Prisma.CustomerAccountModel
+/**
  * Model Exchange
  * 
  */
