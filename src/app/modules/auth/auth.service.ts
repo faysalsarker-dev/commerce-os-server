@@ -10,11 +10,11 @@ import {
 } from "../../generated/prisma/models";
 import { buildTokens, safeUser } from "../../utils/auth/authUtils";
 import { Role } from "../../generated/prisma/enums";
-import { setUserOfflineInRedis } from "../../services/presence.service";
 import { redisClient } from "../../config/redis";
 import { handleImageUpdate } from "../../utils/helper/imageUtils";
+import forgetPasswordEmail from "../../utils/templates/forget-password";
 
-const USER_CACHE_TTL = 300; // 5 minutes in seconds
+const USER_CACHE_TTL = 300; 
 const getUserCacheKey = (userId: string) => `user:me:${userId}`;
 
 export const clearUserCache = async (userId: string) => {
@@ -293,12 +293,7 @@ export const sendForgotPasswordEmail = async (email: string) => {
   await sendEmail({
     to: user.email,
     subject: "Reset your password",
-    html: `
-      <p>Hi ${user.name},</p>
-      <p>You requested a password reset. Click the link below to set a new password:</p>
-      <p><a href="${resetUrl}">Reset password</a></p>
-      <p>If you did not request this, you can safely ignore this email.</p>
-    `,
+    html: forgetPasswordEmail(user.name, resetUrl).html,
   });
 
   return {

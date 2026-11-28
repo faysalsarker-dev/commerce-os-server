@@ -17,6 +17,11 @@ export const register = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+
+
+
+
+
 export const login = catchAsync(async (req: Request, res: Response) => {
   const { user, tokens } = await AuthService.loginUser(
     req.body.email,
@@ -34,7 +39,7 @@ export const login = catchAsync(async (req: Request, res: Response) => {
     statusCode: 200,
     success: true,
     message: "Login successful",
-    data: { user },
+    data: user ,
   });
 });
 
@@ -79,7 +84,7 @@ export const updateProfile = catchAsync(async (req: Request, res: Response) => {
     statusCode: 200,
     success: true,
     message: "Profile updated successfully",
-    data: { user },
+    data:  user ,
   });
 });
 
@@ -95,7 +100,7 @@ export const updatePassword = catchAsync(
       statusCode: 200,
       success: true,
       message: "Password updated successfully",
-      data: { user },
+      data: user ,
     });
   },
 );

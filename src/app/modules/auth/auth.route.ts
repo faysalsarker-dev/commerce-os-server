@@ -7,13 +7,14 @@ import {
   updatePasswordSchema,
   updateProfileSchema,
 } from "./auth.validation";
-import { validate } from "../../middleware/validate";
-import { checkAuth } from "../../middleware/authenticate";
+
 import * as AuthController from "./auth.controller";
+import { Role } from "../../generated/prisma/enums";
+import { checkAuth, validate } from "../../middleware";
 
 const router = Router();
 
-router.post("/register", validate(registerSchema), AuthController.register);
+router.post("/register",checkAuth([Role.SUPER_ADMIN,Role.ADMIN]), validate(registerSchema), AuthController.register);
 router.post("/login", validate(loginSchema), AuthController.login);
 router.post("/logout", checkAuth(), AuthController.logout);
 router.post("/refresh-token", AuthController.refreshToken);
