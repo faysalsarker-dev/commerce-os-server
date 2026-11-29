@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import catchAsync from "../../common/catchAsync";
 import sendResponse from "../../common/sendResponse";
-import * as UserService from "./user.service";
+import * as UserService from "./stuff.service";
 import { HttpStatus } from "../../utils/network/httpStatus";
 import * as SalaryService from "./salary.service";
 

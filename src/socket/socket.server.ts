@@ -2,7 +2,7 @@ import { Server as HttpServer } from "http";
 import { Server as SocketIOServer } from "socket.io";
 import { corsOrigin } from "../app/utils/network/corsOrigin";
 import { socketAuthMiddleware } from "./socket.middleware";
-import { registerUserSocketHandler } from "../app/modules/user/user.socket";
+import { registerUserSocketHandler } from "../app/modules/stuff/user.socket";
 import {
   registerProductSocketHandler,
   broadcastStockUpdateToClients,

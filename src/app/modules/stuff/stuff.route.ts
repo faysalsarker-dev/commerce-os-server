@@ -2,7 +2,7 @@ import { Router } from "express";
 import { Role } from "../../generated/prisma/enums";
 import { checkAuth } from "../../middleware/authenticate";
 import { validate } from "../../middleware/validate";
-import * as UserController from "./user.controller";
+import * as UserController from "./stuff.controller";
 import {
   createSalaryRecordSchema,
   createUserSchema,
@@ -14,7 +14,7 @@ import { uploadHandler } from "../../utils/helper/upload-handler";
 
 const router = Router();
 router.get("/profile", checkAuth(), UserController.getUserProfile);
-router.use(checkAuth([Role.SUPER_ADMIN]));
+router.use(checkAuth([Role.SUPER_ADMIN, Role.ADMIN]));
 router.post("/",
     ...uploadHandler(),
 

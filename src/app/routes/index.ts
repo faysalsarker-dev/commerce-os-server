@@ -1,6 +1,6 @@
 import { Router } from "express"
 import authRoute from "../modules/auth/auth.route"
-import userRoute from "../modules/user/user.route"
+import userRoute from "../modules/stuff/stuff.route"
 import categoryRoute from "../modules/catagory/category.route"
 import productRoute from "../modules/product/product.route"
 import salesRoute from "../modules/sales/sales.route"
