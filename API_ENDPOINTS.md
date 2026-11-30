@@ -154,7 +154,7 @@ Example due-payment request:
 |---|---|---|---|
 | POST | `/user` | `SUPER_ADMIN` | Create a new user account from the admin panel. |
 | GET | `/user` | `SUPER_ADMIN` | List all users in the system. |
-| GET | `/user/:id` | `SUPER_ADMIN` | Fetch a specific user’s details. |
+| GET | `/user/:id` | `SUPER_ADMIN` | Fetch a user’s profile, employee details, and complete salary history (excluding the password). |
 | PATCH | `/user/:id` | `SUPER_ADMIN` | Update a user’s role, status, or other profile data. |
 | DELETE | `/user/:id` | `SUPER_ADMIN` | Remove a user account from the system. |
 | POST | `/user/salary` | `SUPER_ADMIN` | Create one monthly salary record for an employee. `baseSalary` defaults to the employee’s current base salary; net pay is calculated as base salary + bonus − deduction. |
@@ -163,7 +163,7 @@ Example due-payment request:
 | PATCH | `/user/salary/:id` | `SUPER_ADMIN` | Update a monthly salary record; net pay is recalculated automatically. |
 | DELETE | `/user/salary/:id` | `SUPER_ADMIN` | Delete a monthly salary record. |
 | GET | `/user/:userId/salary` | `SUPER_ADMIN` | Fetch an employee’s current salary details and complete salary-record history. |
-| POST | `/user/salary/increase` | `SUPER_ADMIN` | Increase an employee’s current base salary by `amount`; existing monthly records remain unchanged. |
+| POST | `/user/salary/adjust` | `SUPER_ADMIN` | Increase or decrease an employee’s current base salary with `{ userId, amount, method }`, where `method` is `increase` or `decrease`; decreases cannot make the salary negative. Existing monthly records remain unchanged. |
 
 Salary-list query parameters: `month` (1–12; defaults to current month), `year` (defaults to current year; when supplied without `month`, includes the whole year), `month=all` (all months of the selected/default year), `userId`, `status` (`PENDING` or `PAID`), `searchTerm` (employee name, email, or phone), `page`, `limit` (maximum 100), `sortBy` (`name`, `baseSalary`, `bonus`, `deduction`, `netPay`, `status`, `month`, `year`, or `createdAt`), and `sortOrder` (`asc` or `desc`). Creating or updating a record rejects a negative net pay. Marking a record `PAID` sets `paidAt`; changing it to `PENDING` clears `paidAt`.
 

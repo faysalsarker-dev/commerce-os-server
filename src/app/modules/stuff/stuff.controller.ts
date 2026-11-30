@@ -161,14 +161,14 @@ export const deleteSalaryRecord = catchAsync(
   },
 );
 
-export const increaseEmployeeSalary = catchAsync(
+export const adjustEmployeeSalary = catchAsync(
   async (req: Request, res: Response) => {
-    const employee = await SalaryService.increaseEmployeeSalary(req.body);
+    const employee = await SalaryService.adjustEmployeeSalary(req.body);
 
     sendResponse(res, {
       statusCode: HttpStatus.OK,
       success: true,
-      message: "Employee base salary increased successfully",
+      message: "Employee salary adjusted successfully",
       data: employee,
     });
   },

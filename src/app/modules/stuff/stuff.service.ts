@@ -111,9 +111,37 @@ export const getUsers = async (query: Record<string, any>) => {
   };
 };
 
-export const getUserById = async (userId: string): Promise<SafeUser> => {
-  const user = await getById<User>(prisma.user, userId);
-  return safeUser(user);
+export const getUserById = async (userId: string) => {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: {
+      employeeDetail: true,
+      salaryRecords: {
+        orderBy: [{ year: "desc" }, { month: "desc" }],
+      },
+    },
+  });
+
+  if (!user) {
+    throw new AppError("User not found", 404);
+  }
+
+  return {
+    ...safeUser(user),
+    employeeDetail: user.employeeDetail
+      ? {
+          ...user.employeeDetail,
+          baseSalary: toNumber(user.employeeDetail.baseSalary),
+        }
+      : null,
+    salaryRecords: user.salaryRecords.map((record) => ({
+      ...record,
+      baseSalary: toNumber(record.baseSalary),
+      bonus: toNumber(record.bonus),
+      deduction: toNumber(record.deduction),
+      netPay: toNumber(record.netPay),
+    })),
+  };
 };
 
 export const updateUserById = async (

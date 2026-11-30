@@ -3,8 +3,8 @@ import { SalaryStatus } from "../../generated/prisma/enums";
 import prisma from "../../lib/prisma";
 import { AppError } from "../../errors/AppError";
 import {
+  adjustSalarySchema,
   createSalaryRecordSchema,
-  increaseSalarySchema,
   salaryListQuerySchema,
   updateSalaryRecordSchema,
 } from "./user.validation";
@@ -12,7 +12,7 @@ import { z } from "zod";
 
 type CreateSalaryRecordInput = z.infer<typeof createSalaryRecordSchema>;
 type UpdateSalaryRecordInput = z.infer<typeof updateSalaryRecordSchema>;
-type IncreaseSalaryInput = z.infer<typeof increaseSalarySchema>;
+type AdjustSalaryInput = z.infer<typeof adjustSalarySchema>;
 
 const salaryRecordInclude = {
   user: {
@@ -239,25 +239,42 @@ export const deleteSalaryRecord = async (id: string) => {
   return serializeSalaryRecord(record);
 };
 
-export const increaseEmployeeSalary = async (
-  payload: IncreaseSalaryInput,
+export const adjustEmployeeSalary = async (
+  payload: AdjustSalaryInput,
 ) => {
-  const employeeDetail = await prisma.employeeDetail.findUnique({
-    where: { userId: payload.userId },
-    select: { id: true },
+  const amount = new Prisma.Decimal(payload.amount);
+  const adjustment = await prisma.employeeDetail.updateMany({
+    where: {
+      userId: payload.userId,
+      ...(payload.method === "decrease" && { baseSalary: { gte: amount } }),
+    },
+    data: {
+      baseSalary: {
+        [payload.method === "increase" ? "increment" : "decrement"]: amount,
+      },
+    },
   });
-  if (!employeeDetail) {
+
+  if (adjustment.count === 0) {
     const userExists = await prisma.user.findUnique({
       where: { id: payload.userId },
       select: { id: true },
     });
     if (!userExists) throw new AppError("User not found", 404);
-    throw new AppError("Employee salary details not found", 404);
+
+    const employeeDetailExists = await prisma.employeeDetail.findUnique({
+      where: { userId: payload.userId },
+      select: { id: true },
+    });
+    if (!employeeDetailExists) {
+      throw new AppError("Employee salary details not found", 404);
+    }
+
+    throw new AppError("Salary cannot be decreased below zero", 400);
   }
 
-  const updated = await prisma.employeeDetail.update({
+  const updated = await prisma.employeeDetail.findUnique({
     where: { userId: payload.userId },
-    data: { baseSalary: { increment: new Prisma.Decimal(payload.amount) } },
     include: {
       user: {
         select: {
@@ -271,6 +288,10 @@ export const increaseEmployeeSalary = async (
       },
     },
   });
+
+  if (!updated) {
+    throw new AppError("Employee salary details not found", 404);
+  }
 
   return {
     ...updated,

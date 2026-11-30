@@ -100,9 +100,10 @@ export const updateSalaryRecordSchema = z
     message: "At least one field must be provided to update the salary record",
   });
 
-export const increaseSalarySchema = z.object({
+export const adjustSalarySchema = z.object({
   userId: z.string().trim().min(1),
   amount: z.number().finite().positive(),
+  method: z.enum(["increase", "decrease"]),
 });
 
 export const salaryListQuerySchema = z.object({

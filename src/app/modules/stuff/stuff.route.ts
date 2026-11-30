@@ -6,7 +6,7 @@ import * as UserController from "./stuff.controller";
 import {
   createSalaryRecordSchema,
   createUserSchema,
-  increaseSalarySchema,
+  adjustSalarySchema,
   updateSalaryRecordSchema,
   updateUserSchema,
 } from "./user.validation";
@@ -21,9 +21,11 @@ router.post("/",
 
     validate(createUserSchema), UserController.createUser);
 router.post(
-    "/salary/increase",
-    validate(increaseSalarySchema),
-    UserController.increaseEmployeeSalary,
+    "/salary/adjust",
+
+    
+    validate(adjustSalarySchema),
+    UserController.adjustEmployeeSalary,
 );
 router.post(
     "/salary",

@@ -5,6 +5,7 @@ import { HttpStatus } from "../../utils/network/httpStatus";
 import * as CouponService from "./coupon.service";
 
 export const createCoupon = catchAsync(async (req: Request, res: Response) => {
+  console.log("Request Body:", req.body);
   const coupon = await CouponService.createCoupon(req.body, req.user?.id);
 
   sendResponse(res, {

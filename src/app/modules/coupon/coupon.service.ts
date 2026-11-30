@@ -12,6 +12,7 @@ import {
 import {
   createCouponSchema,
   updateCouponSchema,
+  validateCouponState,
   validateCouponSchema,
 } from "./coupon.validation";
 import { z } from "zod";
@@ -24,6 +25,16 @@ export const createCoupon = async (
   payload: CreateCouponInput,
   userId?: string,
 ): Promise<Coupon> => {
+  const stateIssue = validateCouponState({
+    discountType: payload.discountType,
+    discountValue: payload.discountValue,
+    startDate: payload.startDate ?? new Date(),
+    endDate: payload.endDate ?? null,
+  });
+  if (stateIssue) {
+    throw new AppError(stateIssue.message, 400);
+  }
+
   const existingCoupon = await prisma.coupon.findUnique({
     where: { code: payload.code },
   });
@@ -111,6 +122,18 @@ export const updateCouponById = async (
   payload: UpdateCouponInput,
 ): Promise<Coupon> => {
   const currentCoupon = await getById<Coupon>(prisma.coupon, id);
+
+  const stateIssue = validateCouponState({
+    discountType: payload.discountType ?? currentCoupon.discountType,
+    discountValue:
+      payload.discountValue ?? Number(currentCoupon.discountValue),
+    startDate: payload.startDate ?? currentCoupon.startDate,
+    endDate:
+      payload.endDate === undefined ? currentCoupon.endDate : payload.endDate,
+  });
+  if (stateIssue) {
+    throw new AppError(stateIssue.message, 400);
+  }
 
   if (payload.code && payload.code !== currentCoupon.code) {
     const duplicate = await prisma.coupon.findUnique({
