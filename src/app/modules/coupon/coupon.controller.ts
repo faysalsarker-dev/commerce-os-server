@@ -28,6 +28,20 @@ export const getCoupons = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+export const getCouponSummary = catchAsync(
+  async (_req: Request, res: Response) => {
+    const summary = await CouponService.getCouponSummary();
+
+    sendResponse(res, {
+      statusCode: HttpStatus.OK,
+      success: true,
+      message: "Coupon summary fetched successfully",
+      summary,
+      data: null,
+    });
+  },
+);
+
 export const getCoupon = catchAsync(async (req: Request, res: Response) => {
   const coupon = await CouponService.getCouponById(req.params.id as string);
 

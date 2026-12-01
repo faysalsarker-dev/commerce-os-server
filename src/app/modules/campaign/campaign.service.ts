@@ -8,6 +8,10 @@ import {
   getById,
   updateOne,
 } from "../../services/base.service";
+import {
+  createSummary,
+  getMonthToDateComparisonRanges,
+} from "../../services/summary.service";
 import { z } from "zod";
 import {
   createCampaignSchema,
@@ -61,6 +65,51 @@ export const getCampaigns = async (query: Record<string, unknown>) => {
     },
     ["name", "trackingCode"],
   );
+};
+
+export const getCampaignSummary = async () => {
+  const now = new Date();
+  const ranges = getMonthToDateComparisonRanges(now);
+  const activeWhere = {
+    isActive: true,
+    isCampEnd: false,
+    AND: [
+      { OR: [{ startDate: null }, { startDate: { lte: now } }] },
+      { OR: [{ endDate: null }, { endDate: { gte: now } }] },
+    ],
+  };
+
+  const [total, active, ended, createdCurrent, createdPrevious] = await Promise.all([
+    prisma.campaign.count(),
+    prisma.campaign.count({ where: activeWhere }),
+    prisma.campaign.count({ where: { isCampEnd: true } }),
+    prisma.campaign.count({
+      where: {
+        createdAt: { gte: ranges.current.start, lt: ranges.current.end },
+      },
+    }),
+    prisma.campaign.count({
+      where: {
+        createdAt: { gte: ranges.previous.start, lt: ranges.previous.end },
+      },
+    }),
+  ]);
+
+  return createSummary({
+    total,
+    active,
+    ended,
+    createdThisMonth: { current: createdCurrent, previous: createdPrevious },
+  });
+};
+
+export const getCampaignsForSelect = async () => {
+  const result = await prisma.campaign.findMany({
+        where: { isActive: true },
+    select: { id: true, name: true },
+    orderBy: { createdAt: "asc" },
+  });
+  return result
 };
 
 export const deleteCampaign = async (id: string) => {

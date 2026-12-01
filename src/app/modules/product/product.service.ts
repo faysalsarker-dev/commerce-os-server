@@ -8,6 +8,10 @@ import {
   updateOne,
 } from "../../services/base.service";
 import {
+  createSummary,
+  getMonthToDateComparisonRanges,
+} from "../../services/summary.service";
+import {
   ProductUncheckedCreateInput,
   ProductUncheckedUpdateInput,
 } from "../../generated/prisma/models";
@@ -73,6 +77,42 @@ export const getProducts = async (query: Record<string, any>) => {
     data: result.data,
     meta: result.meta,
   };
+};
+
+export const getProductSummary = async () => {
+  const ranges = getMonthToDateComparisonRanges();
+  const [
+    total,
+    visible,
+    totalVariants,
+    outOfStockVariants,
+    createdCurrent,
+    createdPrevious,
+  ] = await Promise.all([
+    prisma.product.count(),
+    prisma.product.count({ where: { isWebsiteVisible: true } }),
+    prisma.productVariant.count(),
+    prisma.productVariant.count({ where: { stockQty: { lte: 0 } } }),
+    prisma.product.count({
+      where: {
+        createdAt: { gte: ranges.current.start, lt: ranges.current.end },
+      },
+    }),
+    prisma.product.count({
+      where: {
+        createdAt: { gte: ranges.previous.start, lt: ranges.previous.end },
+      },
+    }),
+  ]);
+
+  return createSummary({
+    total,
+    visible,
+    hidden: total - visible,
+    variants: totalVariants,
+    outOfStockVariants,
+    created: { current: createdCurrent, previous: createdPrevious },
+  });
 };
 
 export const getProductById = async (productId: string): Promise<ProductWithRelations> => {

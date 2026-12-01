@@ -55,6 +55,7 @@ Base URL: `/api/v1`
 |---|---|---|---|
 | POST | `/product` | No | Create a new product container with its basic information. |
 | GET | `/product` | No | List all products with filtering and pagination. |
+| GET | `/product/summary` | Yes | Return product, visibility, variant, stock, and month-to-date creation summary counts. |
 | GET | `/product/:id` | No | Get full details of a specific product. |
 | PATCH | `/product/:id` | No | Update product information such as name, price, stock, or status. |
 | DELETE | `/product/:id` | No | Delete a product from the inventory. |
@@ -238,6 +239,7 @@ The profitability endpoint requires the `unitCostSnapshot` and `replacementUnitC
 |---|---|---|---|
 | POST | `/coupon` | `ADMIN`, `SUPER_ADMIN` | Create a new coupon/promo code with discount rules, usage limits, and validity dates. |
 | GET | `/coupon` | Yes | List coupons with pagination, filtering, and search support. |
+| GET | `/coupon/summary` | Yes | Return total, currently valid active/inactive, and month-to-date coupon creation counts. |
 | POST | `/coupon/validate` | Yes | Validate a coupon code against an order amount, customer, and sales channel, returning the calculated discount. |
 | GET | `/coupon/:id` | Yes | Fetch one coupon by ID with redemption and usage counts. |
 | PATCH | `/coupon/:id` | `ADMIN`, `SUPER_ADMIN` | Update coupon details, validity, limits, or toggle active status. |
@@ -322,6 +324,7 @@ Campaign endpoints require authentication. Campaign creation, updates, and delet
 |---|---|---|---|
 | POST | `/campaigns` | `ADMIN`, `SUPER_ADMIN`, `MARKETER` | Create a campaign with a platform, optional tracking code/date range, and ended-state flag. |
 | GET | `/campaigns` | Yes | List campaigns with pagination, platform, active-state, ended-state, and search filters. |
+| GET | `/campaigns/summary` | Yes | Return total, currently active, ended, and month-to-date campaign creation counts compared with the same period last month. |
 | GET | `/campaigns/:id` | Yes | Fetch one campaign by ID. |
 | PATCH | `/campaigns/:id` | `ADMIN`, `SUPER_ADMIN`, `MARKETER` | Update campaign details or deactivate it. |
 | DELETE | `/campaigns/:id` | `ADMIN`, `SUPER_ADMIN`, `MARKETER` | Delete an unused campaign. Linked sales or expenses must be removed or the campaign must be deactivated instead. |

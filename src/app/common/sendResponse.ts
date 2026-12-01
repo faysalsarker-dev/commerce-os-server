@@ -9,12 +9,14 @@ const sendResponse = <T>(res: Response, jsonData: {
         limit: number,
         total: number
     },
+    summary?: Record<string, unknown>,
     data: T | null | undefined
 }) => {
     res.status(jsonData.statusCode).json({
         success: jsonData.success,
         message: jsonData.message,
         meta: jsonData.meta || null || undefined,
+        summary: jsonData.summary,
         data: jsonData.data || null || undefined
     })
 }

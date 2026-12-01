@@ -10,6 +10,10 @@ import {
   updateOne,
 } from "../../services/base.service";
 import {
+  createSummary,
+  getMonthToDateComparisonRanges,
+} from "../../services/summary.service";
+import {
   createCouponSchema,
   updateCouponSchema,
   validateCouponState,
@@ -97,6 +101,38 @@ export const getCoupons = async (query: Record<string, any>) => {
       },
     },
   );
+};
+
+export const getCouponSummary = async () => {
+  const now = new Date();
+  const ranges = getMonthToDateComparisonRanges(now);
+  const [total, active, createdCurrent, createdPrevious] = await Promise.all([
+    prisma.coupon.count(),
+    prisma.coupon.count({
+      where: {
+        isActive: true,
+        startDate: { lte: now },
+        OR: [{ endDate: null }, { endDate: { gte: now } }],
+      },
+    }),
+    prisma.coupon.count({
+      where: {
+        createdAt: { gte: ranges.current.start, lt: ranges.current.end },
+      },
+    }),
+    prisma.coupon.count({
+      where: {
+        createdAt: { gte: ranges.previous.start, lt: ranges.previous.end },
+      },
+    }),
+  ]);
+
+  return createSummary({
+    total,
+    active,
+    inactive: total - active,
+    created: { current: createdCurrent, previous: createdPrevious },
+  });
 };
 
 export const getCouponById = async (id: string): Promise<Coupon> => {

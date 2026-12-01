@@ -54,6 +54,7 @@ router.post(
   ProductController.createProduct,
 );
 router.get("/", ProductController.getProducts);
+router.get("/summary", checkAuth(), ProductController.getProductSummary);
 router.get("/:id", ProductController.getProduct);
 router.patch(
   "/:id",

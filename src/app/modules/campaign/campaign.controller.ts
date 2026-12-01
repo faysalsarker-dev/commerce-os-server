@@ -25,6 +25,30 @@ export const getCampaigns = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+export const getCampaignSummary = catchAsync(
+  async (_req: Request, res: Response) => {
+    const summary = await CampaignService.getCampaignSummary();
+    sendResponse(res, {
+      statusCode: HttpStatus.OK,
+      success: true,
+      message: "Campaign summary fetched successfully",
+      summary,
+      data: null,
+    });
+  },
+);
+
+export const getCampaignsForSelect = catchAsync(async (_req: Request, res: Response) => {
+  const result = await CampaignService.getCampaignsForSelect();
+  sendResponse(res, {
+    statusCode: HttpStatus.OK,
+    success: true,
+    message: "Campaigns fetched successfully",
+    data: result,
+    
+  });
+});
+
 export const getCampaign = catchAsync(async (req: Request, res: Response) => {
   const campaign = await CampaignService.getCampaignById(req.params.id as string);
   sendResponse(res, {

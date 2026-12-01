@@ -14,6 +14,9 @@ router.post(
   CampaignController.createCampaign,
 );
 router.get("/", checkAuth(), CampaignController.getCampaigns);
+router.get("/select", checkAuth(), CampaignController.getCampaignsForSelect);
+router.get("/summary", checkAuth(), CampaignController.getCampaignSummary);
+
 router.get("/:id", checkAuth(), CampaignController.getCampaign);
 router.patch(
   "/:id",

@@ -29,6 +29,20 @@ export const getProducts = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+export const getProductSummary = catchAsync(
+  async (_req: Request, res: Response) => {
+    const summary = await ProductService.getProductSummary();
+
+    sendResponse(res, {
+      statusCode: HttpStatus.OK,
+      success: true,
+      message: "Product summary fetched successfully",
+      summary,
+      data: null,
+    });
+  },
+);
+
 export const getProduct = catchAsync(async (req: Request, res: Response) => {
   const product = await ProductService.getProductById(req.params.id as string);
 

@@ -19,6 +19,7 @@ router.post(
 );
 
 router.get("/", checkAuth(), CouponController.getCoupons);
+router.get("/summary", checkAuth(), CouponController.getCouponSummary);
 
 router.post(
   "/validate",
