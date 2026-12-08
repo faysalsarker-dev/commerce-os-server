@@ -90,7 +90,8 @@ export const OrderStatus = {
   SHIPPED: 'SHIPPED',
   COMPLETED: 'COMPLETED',
   CANCELLED: 'CANCELLED',
-  RETURNED: 'RETURNED'
+  RETURNED: 'RETURNED',
+  RETURNED_REQUEST: 'RETURNED_REQUEST'
 } as const
 
 export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus]

@@ -10,6 +10,7 @@ import {
   updateOne,
 } from "../../services/base.service";
 import {
+  SummaryComparison,
   createSummary,
   getMonthToDateComparisonRanges,
 } from "../../services/summary.service";
@@ -24,6 +25,13 @@ import { z } from "zod";
 type CreateCouponInput = z.infer<typeof createCouponSchema>;
 type UpdateCouponInput = z.infer<typeof updateCouponSchema>;
 type ValidateCouponInput = z.infer<typeof validateCouponSchema>;
+
+export interface CouponSummary extends Record<string, unknown> {
+  total: number;
+  active: number;
+  redemptions: SummaryComparison;
+  discountGiven: SummaryComparison;
+}
 
 export const createCoupon = async (
   payload: CreateCouponInput,
@@ -103,35 +111,53 @@ export const getCoupons = async (query: Record<string, any>) => {
   );
 };
 
-export const getCouponSummary = async () => {
+export const getCouponSummary = async (): Promise<CouponSummary> => {
   const now = new Date();
   const ranges = getMonthToDateComparisonRanges(now);
-  const [total, active, createdCurrent, createdPrevious] = await Promise.all([
+  const activeWhere = {
+    isActive: true,
+    startDate: { lte: now },
+    OR: [{ endDate: null }, { endDate: { gte: now } }],
+  };
+  const [total, activeCoupons, currentUsage, previousUsage] = await Promise.all([
     prisma.coupon.count(),
-    prisma.coupon.count({
-      where: {
-        isActive: true,
-        startDate: { lte: now },
-        OR: [{ endDate: null }, { endDate: { gte: now } }],
+    prisma.coupon.findMany({
+      where: activeWhere,
+      select: {
+        usageCount: true,
+        usageLimit: true,
       },
     }),
-    prisma.coupon.count({
+    prisma.couponUsage.aggregate({
       where: {
-        createdAt: { gte: ranges.current.start, lt: ranges.current.end },
+        usedAt: { gte: ranges.current.start, lt: ranges.current.end },
       },
+      _count: { _all: true },
+      _sum: { discountAmount: true },
     }),
-    prisma.coupon.count({
+    prisma.couponUsage.aggregate({
       where: {
-        createdAt: { gte: ranges.previous.start, lt: ranges.previous.end },
+        usedAt: { gte: ranges.previous.start, lt: ranges.previous.end },
       },
+      _count: { _all: true },
+      _sum: { discountAmount: true },
     }),
   ]);
 
   return createSummary({
     total,
-    active,
-    inactive: total - active,
-    created: { current: createdCurrent, previous: createdPrevious },
+    active: activeCoupons.filter(
+      ({ usageCount, usageLimit }) =>
+        usageLimit === null || usageCount < usageLimit,
+    ).length,
+    redemptions: {
+      current: currentUsage._count._all,
+      previous: previousUsage._count._all,
+    },
+    discountGiven: {
+      current: Number(currentUsage._sum.discountAmount ?? 0),
+      previous: Number(previousUsage._sum.discountAmount ?? 0),
+    },
   });
 };
 

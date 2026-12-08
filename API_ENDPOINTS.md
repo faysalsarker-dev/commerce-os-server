@@ -55,7 +55,7 @@ Base URL: `/api/v1`
 |---|---|---|---|
 | POST | `/product` | No | Create a new product container with its basic information. |
 | GET | `/product` | No | List all products with filtering and pagination. |
-| GET | `/product/summary` | Yes | Return product, visibility, variant, stock, and month-to-date creation summary counts. |
+| GET | `/product/summary` | Yes | Return total products and variants regardless of website visibility, out-of-stock variant count, and month-to-date product creation trend compared with the same period last month. |
 | GET | `/product/:id` | No | Get full details of a specific product. |
 | PATCH | `/product/:id` | No | Update product information such as name, price, stock, or status. |
 | DELETE | `/product/:id` | No | Delete a product from the inventory. |
@@ -83,8 +83,10 @@ Base URL: `/api/v1`
 | Method | Endpoint | Auth | Use Case |
 |---|---|---|---|
 | POST | `/sales/scan` | No | Scan a product code to look up item details during checkout. |
+| POST | `/sales/rehydrate` | Yes | Restore cart product details from SKU/QR codes, optionally resolving a customer by phone (`customer` is `null` if omitted or unmatched). Request: `{ "codes": ["sku-or-qr-code"], "customerPhone": "optional-phone" }`. Code order and duplicates are preserved. |
 | POST | `/sales/checkout` | No | Complete a sale transaction. |
 | GET | `/sales/history` | No | View paginated, table-ready sales summaries. Supports `page`, `limit`, `searchTerm` (invoice, customer name or phone), `channel`, `status`, `paymentStatus`, `dateFrom`, `dateTo`, `sortBy` and `sortOrder`. Returns customer name/phone, product quantity, date, amounts and payment status. Use `/sales/invoice/:invoiceNo` for full receipt details. |
+| POST | `/sales/invoice/:invoiceNo/payments` | Yes | Record a full or partial payment against a sale's outstanding balance. Request: `{ "amount": 100, "method": "CASH", "reference": "optional", "notes": "optional" }`. The amount cannot exceed the due balance; payment, sale balance/status, and customer due total are updated atomically. |
 
 For split tender checkout, `/sales/checkout` accepts `payments` entries with an actual method, amount, and optional transaction reference. Their amounts must equal the sale total for a full payment; for a sale with a due balance, set `isFullPayment` to `false` and the remaining amount is calculated by the server.
 
@@ -130,7 +132,7 @@ Existing single `paymentMethod` checkout and `method` refund requests remain sup
 | GET | `/customer/phone/:phone` | No | Look up a customer and their cached purchase/due summary by phone. |
 | GET | `/customer/:id` | No | Fetch a customer profile with sales, items, payments, refunds, and derived gross spend, due, refunded, and net-spend totals. |
 | PATCH | `/customer/:id` | No | Update the customer's name or phone number. |
-| POST | `/customer/:id/payments` | Yes | Record a payment against one of the customer's sales with an outstanding balance. Requires `saleId`, `amount`, and `method`; optionally accepts `reference` and `notes`. The payment, sale balance/status, and customer due total are updated atomically. |
+| POST | `/customer/:id/payments` | Yes | Settle a customer's sale balance in one payment. Requires `saleId`, the full outstanding `amount`, and `method`; partial payments are rejected. Optionally accepts `reference` and `notes`. The payment, sale balance/status, and customer due total are updated atomically. |
 | DELETE | `/customer/:id` | No | Delete a customer only if they have no sales; customers with sales are retained so their history remains accessible. |
 | POST | `/customer/forgot-password` | No | Send a 6-digit password-reset OTP to the email address on the customer account (customer may be looked up by email or phone). Request body: `{ "identifier": "email-or-phone" }`. |
 | PATCH | `/customer/reset-password` | No | Set a new customer password using the emailed OTP. Request body: `{ "identifier": "email-or-phone", "otp": "123456", "newPassword": "..." }`. OTPs expire after 10 minutes. |
@@ -239,7 +241,7 @@ The profitability endpoint requires the `unitCostSnapshot` and `replacementUnitC
 |---|---|---|---|
 | POST | `/coupon` | `ADMIN`, `SUPER_ADMIN` | Create a new coupon/promo code with discount rules, usage limits, and validity dates. |
 | GET | `/coupon` | Yes | List coupons with pagination, filtering, and search support. |
-| GET | `/coupon/summary` | Yes | Return total, currently valid active/inactive, and month-to-date coupon creation counts. |
+| GET | `/coupon/summary` | Yes | Return total coupons, currently usable coupons, and month-to-date redemptions and discounts given compared with the same period last month. |
 | POST | `/coupon/validate` | Yes | Validate a coupon code against an order amount, customer, and sales channel, returning the calculated discount. |
 | GET | `/coupon/:id` | Yes | Fetch one coupon by ID with redemption and usage counts. |
 | PATCH | `/coupon/:id` | `ADMIN`, `SUPER_ADMIN` | Update coupon details, validity, limits, or toggle active status. |
@@ -269,6 +271,7 @@ All courier-account endpoints require `ADMIN` or `SUPER_ADMIN`.
 | GET | `/courier-accounts/shipments/:shipmentId` | `ADMIN`, `SUPER_ADMIN` | Fetch a shipment with its status event timeline. |
 | GET | `/courier-accounts/:id/webhook-logs` | `ADMIN`, `SUPER_ADMIN` | Inspect the latest 100 callback logs for an account. |
 | POST | `/webhooks/courier/:provider/:accountId` | Provider signature | Receive a Pathao or Steadfast shipment status callback. |
+| GET | `/courier-accounts/summary` | `ADMIN`, `SUPER_ADMIN` | Get numeric totals for all, active, paused, and default courier accounts. |
 | GET | `/courier-accounts` | `ADMIN`, `SUPER_ADMIN` | List accounts with pagination and optional `provider` / `isActive` filters. |
 | POST | `/courier-accounts/test` | `ADMIN`, `SUPER_ADMIN` | Test provider credentials without saving them. |
 | GET | `/courier-accounts/:id` | `ADMIN`, `SUPER_ADMIN` | Fetch an account with masked credentials and its computed webhook URL. |
@@ -308,6 +311,7 @@ All order endpoints require authentication. An order references a customer and a
 |---|---|---|---|
 | POST | `/orders` | Yes | Create an order from an existing sale and customer. Requires `customerId` and `saleId`; the sale is linked to the customer if it did not already have one. A sale can belong to only one order. |
 | GET | `/orders` | Yes | List orders with pagination, status/customer/sale/channel/campaign filters, and search across customer name/phone and sale invoice number. |
+| GET | `/orders/summary` | Yes | Return total, pending, and return-request order counts. |
 | GET | `/orders/:id` | Yes | Fetch order details with its customer, campaign attribution, sale items, payments, refunds, shipments, and shipment events. |
 | PATCH | `/orders/:id` | Yes | Advance through valid order states: Pending → Confirmed → Processing → Packed → Shipped → Completed. Eligible unpaid orders may be cancelled. Each transition is recorded in order status history. |
 | DELETE | `/orders/:id` | Yes | Delete an order only when it has no shipment history. |

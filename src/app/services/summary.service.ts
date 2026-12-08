@@ -19,6 +19,9 @@ export interface SummaryDateRange {
 export type SummaryMetric = number | SummaryPeriodValues;
 export type SummaryMetrics = Record<string, SummaryMetric>;
 export type SummaryResult = Record<string, number | SummaryComparison>;
+export type SummaryOutput<T extends SummaryMetrics> = {
+  [K in keyof T]: T[K] extends number ? number : SummaryComparison;
+};
 
 const compareValues = (
   name: string,
@@ -44,8 +47,11 @@ const compareValues = (
   };
 };
 
-export const createSummary = (metrics: SummaryMetrics): SummaryResult =>
-  Object.fromEntries(
+export function createSummary<T extends SummaryMetrics>(
+  metrics: T,
+): SummaryOutput<T>;
+export function createSummary(metrics: SummaryMetrics): SummaryResult {
+  return Object.fromEntries(
     Object.entries(metrics).map(([name, value]) => {
       if (typeof value === "number") {
         if (!Number.isFinite(value)) {
@@ -58,6 +64,7 @@ export const createSummary = (metrics: SummaryMetrics): SummaryResult =>
       return [name, compareValues(name, value)];
     }),
   );
+}
 
 export const getMonthToDateComparisonRanges = (
   asOf: Date = new Date(),

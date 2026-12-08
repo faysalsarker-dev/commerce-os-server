@@ -29,6 +29,21 @@ export const getCourierAccounts = catchAsync(
   },
 );
 
+export const getCourierAccountSummary = catchAsync(
+  async (_req: Request, res: Response) => {
+    const summary =
+      await CourierIntegrationService.getCourierAccountSummary();
+
+    sendResponse(res, {
+      statusCode: HttpStatus.OK,
+      success: true,
+      message: "Courier account summary fetched successfully",
+      data: null,
+      summary,
+    });
+  },
+);
+
 export const createCourierAccount = catchAsync(
   async (req: Request, res: Response) => {
     const account = await CourierIntegrationService.createCourierAccount(

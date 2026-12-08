@@ -19,6 +19,41 @@ export const scanProductSchema = z.object({
   code: z.string().min(1, "Product code is required"),
 });
 
+export const rehydrateCartSchema = z.object({
+  codes: z
+    .array(z.string().trim().min(1, "Product code cannot be empty"))
+    .min(1, "At least one product code is required")
+    .max(100, "A cart can be rehydrated with at most 100 product codes"),
+  customerPhone: z.preprocess(
+    (value) =>
+      value === "" || value === null || value === undefined
+        ? undefined
+        : value,
+    z.string().trim().min(1).max(32).optional(),
+  ),
+});
+
+export type RehydrateCartPayload = z.infer<typeof rehydrateCartSchema>;
+
+export const collectSalePaymentSchema = z.object({
+  amount: z.coerce
+    .number()
+    .finite()
+    .positive("Payment amount must be greater than 0")
+    .max(99_999_999.99, "Payment amount exceeds the supported limit")
+    .refine(
+      (amount) => Math.abs(amount * 100 - Math.round(amount * 100)) < 1e-8,
+      "Payment amount can have at most 2 decimal places",
+    ),
+  method: paymentMethodSchema,
+  reference: z.preprocess(emptyToUndefined, z.string().optional()),
+  notes: z.preprocess(emptyToUndefined, z.string().optional()),
+});
+
+export type CollectSalePaymentPayload = z.infer<
+  typeof collectSalePaymentSchema
+>;
+
 export const checkoutSaleSchema = z.object({
   items: z
     .array(
@@ -58,7 +93,13 @@ export const checkoutSaleSchema = z.object({
   isFullPayment: z.boolean().default(true),
   paidAmount: z.coerce.number().min(0).optional(),
   dueAmount: z.coerce.number().min(0).optional(),
-  dueDate: z.preprocess(emptyToUndefined, z.string().optional()),
+  dueDate: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .refine((value) => !Number.isNaN(Date.parse(value)), "Due date must be valid")
+      .optional(),
+  ),
   customerName: z.preprocess(emptyToUndefined, z.string().optional()),
   customerPhone: z.preprocess(emptyToUndefined, z.string().optional()),
   customerId: z.preprocess(emptyToUndefined, z.string().optional()),

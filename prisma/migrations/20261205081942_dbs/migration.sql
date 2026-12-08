@@ -196,6 +196,8 @@ CREATE TABLE "Customer" (
     "id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "phone" TEXT,
+    "email" TEXT,
+    "isMember" BOOLEAN NOT NULL DEFAULT false,
     "totalOrders" INTEGER NOT NULL DEFAULT 0,
     "totalSpent" DECIMAL(10,2) NOT NULL DEFAULT 0,
     "totalDue" DECIMAL(10,2) NOT NULL DEFAULT 0,
@@ -204,6 +206,21 @@ CREATE TABLE "Customer" (
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "Customer_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "CustomerAccount" (
+    "customerId" TEXT NOT NULL,
+    "password" TEXT NOT NULL,
+    "phoneVerified" BOOLEAN NOT NULL DEFAULT false,
+    "emailVerified" BOOLEAN NOT NULL DEFAULT false,
+    "isActive" BOOLEAN NOT NULL DEFAULT true,
+    "otp" TEXT,
+    "otpExpiresAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "CustomerAccount_pkey" PRIMARY KEY ("customerId")
 );
 
 -- CreateTable
@@ -482,6 +499,7 @@ CREATE TABLE "Sale" (
     "total" DECIMAL(10,2) NOT NULL,
     "paidAmount" DECIMAL(10,2) NOT NULL DEFAULT 0,
     "dueAmount" DECIMAL(10,2) NOT NULL DEFAULT 0,
+    "dueDate" TIMESTAMP(3),
     "paymentStatus" "PaymentStatus" NOT NULL DEFAULT 'UNPAID',
     "refundedAmount" DECIMAL(10,2) NOT NULL DEFAULT 0,
     "shippingAddress" TEXT,
@@ -573,6 +591,22 @@ CREATE TABLE "SalaryRecord" (
     CONSTRAINT "SalaryRecord_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "_CustomerFavorite" (
+    "A" TEXT NOT NULL,
+    "B" TEXT NOT NULL,
+
+    CONSTRAINT "_CustomerFavorite_AB_pkey" PRIMARY KEY ("A","B")
+);
+
+-- CreateTable
+CREATE TABLE "_CustomerCartItem" (
+    "A" TEXT NOT NULL,
+    "B" TEXT NOT NULL,
+
+    CONSTRAINT "_CustomerCartItem_AB_pkey" PRIMARY KEY ("A","B")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "Campaign_trackingCode_key" ON "Campaign"("trackingCode");
 
@@ -643,7 +677,7 @@ CREATE UNIQUE INDEX "WebhookLog_provider_eventKey_key" ON "WebhookLog"("provider
 CREATE UNIQUE INDEX "Customer_phone_key" ON "Customer"("phone");
 
 -- CreateIndex
-CREATE INDEX "Customer_phone_idx" ON "Customer"("phone");
+CREATE UNIQUE INDEX "Customer_email_key" ON "Customer"("email");
 
 -- CreateIndex
 CREATE INDEX "Customer_totalDue_idx" ON "Customer"("totalDue");
@@ -843,6 +877,12 @@ CREATE INDEX "SalaryRecord_month_year_idx" ON "SalaryRecord"("month", "year");
 -- CreateIndex
 CREATE UNIQUE INDEX "SalaryRecord_userId_month_year_key" ON "SalaryRecord"("userId", "month", "year");
 
+-- CreateIndex
+CREATE INDEX "_CustomerFavorite_B_index" ON "_CustomerFavorite"("B");
+
+-- CreateIndex
+CREATE INDEX "_CustomerCartItem_B_index" ON "_CustomerCartItem"("B");
+
 -- AddForeignKey
 ALTER TABLE "Coupon" ADD CONSTRAINT "Coupon_createdById_fkey" FOREIGN KEY ("createdById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
@@ -863,6 +903,9 @@ ALTER TABLE "Shipment" ADD CONSTRAINT "Shipment_courierAccountId_fkey" FOREIGN K
 
 -- AddForeignKey
 ALTER TABLE "ShipmentEvent" ADD CONSTRAINT "ShipmentEvent_shipmentId_fkey" FOREIGN KEY ("shipmentId") REFERENCES "Shipment"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "CustomerAccount" ADD CONSTRAINT "CustomerAccount_customerId_fkey" FOREIGN KEY ("customerId") REFERENCES "Customer"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Exchange" ADD CONSTRAINT "Exchange_saleId_fkey" FOREIGN KEY ("saleId") REFERENCES "Sale"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -971,3 +1014,15 @@ ALTER TABLE "EmployeeDetail" ADD CONSTRAINT "EmployeeDetail_userId_fkey" FOREIGN
 
 -- AddForeignKey
 ALTER TABLE "SalaryRecord" ADD CONSTRAINT "SalaryRecord_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "_CustomerFavorite" ADD CONSTRAINT "_CustomerFavorite_A_fkey" FOREIGN KEY ("A") REFERENCES "CustomerAccount"("customerId") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "_CustomerFavorite" ADD CONSTRAINT "_CustomerFavorite_B_fkey" FOREIGN KEY ("B") REFERENCES "Product"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "_CustomerCartItem" ADD CONSTRAINT "_CustomerCartItem_A_fkey" FOREIGN KEY ("A") REFERENCES "CustomerAccount"("customerId") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "_CustomerCartItem" ADD CONSTRAINT "_CustomerCartItem_B_fkey" FOREIGN KEY ("B") REFERENCES "Product"("id") ON DELETE CASCADE ON UPDATE CASCADE;

@@ -7,6 +7,7 @@ import {
   listOrdersQuerySchema,
   updateOrderSchema,
 } from "./order.validation";
+import { createSummary } from "../../services/summary.service";
 import { z } from "zod";
 import { broadcastStockUpdate, type StockUpdatePayload } from "../../config/socket";
 
@@ -192,6 +193,21 @@ export const getOrders = async (query: Record<string, unknown>) => {
       hasPrevPage: filters.page > 1,
     },
   };
+};
+
+export const getOrderSummary = async () => {
+  const counts = await prisma.order.groupBy({
+    by: ["status"],
+    _count: { _all: true },
+  });
+
+  return createSummary({
+    totalOrders: counts.reduce((total, { _count }) => total + _count._all, 0),
+    pendingOrders:
+      counts.find(({ status }) => status === OrderStatus.PENDING)?._count._all ?? 0,
+    returnedRequestOrders:
+      counts.find(({ status }) => status === OrderStatus.RETURNED_REQUEST)?._count._all ?? 0,
+  });
 };
 
 export const getOrderById = async (id: string) => {

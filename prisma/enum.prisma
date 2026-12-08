@@ -67,6 +67,8 @@ enum OrderStatus {
   COMPLETED
   CANCELLED
   RETURNED
+  RETURNED_REQUEST
+
 }
 
 enum ExchangeStatus {
@@ -77,19 +79,16 @@ enum ExchangeStatus {
 enum PaymentMethod {
   CASH
   BKASH
-  NAGAD
-  ROCKET
   CARD
   BANK_TRANSFER
   MIX
 }
 
 enum PaymentStatus {
+  PAID
   UNPAID
   PARTIAL
-  PAID
   REFUNDED
-  PARTIALLY_REFUNDED
 }
 
 enum MessagingPlatform {

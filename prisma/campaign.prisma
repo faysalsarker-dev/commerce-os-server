@@ -11,6 +11,7 @@ model Campaign {
   sales    Sale[]
   expenses Expense[]
 
+  cost Decimal? @db.Decimal(12, 2)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

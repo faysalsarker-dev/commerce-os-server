@@ -4,6 +4,19 @@ import sendResponse from "../../common/sendResponse";
 import { HttpStatus } from "../../utils/network/httpStatus";
 import * as OrderService from "./order.service";
 
+export const getOrderSummaryController = catchAsync(
+  async (_req: Request, res: Response) => {
+    const summary = await OrderService.getOrderSummary();
+
+    sendResponse(res, {
+      statusCode: HttpStatus.OK,
+      success: true,
+      message: "Order summary fetched successfully",
+      data: summary,
+    });
+  },
+);
+
 export const createOrder = catchAsync(async (req: Request, res: Response) => {
   const order = await OrderService.createOrder(req.body, req.user?.id);
 

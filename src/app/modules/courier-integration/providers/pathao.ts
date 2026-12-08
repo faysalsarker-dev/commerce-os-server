@@ -199,7 +199,11 @@ export const testConnection = async (
   }
 
   const storesBody = storesResponse.data;
-  const storesData = isRecord(storesBody) ? storesBody.data : undefined;
+  const storesData = Array.isArray(storesBody)
+    ? storesBody
+    : isRecord(storesBody)
+      ? storesBody.data
+      : undefined;
   const stores = Array.isArray(storesData)
     ? storesData
     : isRecord(storesData) && Array.isArray(storesData.stores)

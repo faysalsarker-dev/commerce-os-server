@@ -83,14 +83,12 @@ export const getProductSummary = async () => {
   const ranges = getMonthToDateComparisonRanges();
   const [
     total,
-    visible,
     totalVariants,
     outOfStockVariants,
     createdCurrent,
     createdPrevious,
   ] = await Promise.all([
     prisma.product.count(),
-    prisma.product.count({ where: { isWebsiteVisible: true } }),
     prisma.productVariant.count(),
     prisma.productVariant.count({ where: { stockQty: { lte: 0 } } }),
     prisma.product.count({
@@ -107,8 +105,6 @@ export const getProductSummary = async () => {
 
   return createSummary({
     total,
-    visible,
-    hidden: total - visible,
     variants: totalVariants,
     outOfStockVariants,
     created: { current: createdCurrent, previous: createdPrevious },

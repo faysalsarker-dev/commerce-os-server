@@ -112,6 +112,7 @@ export const CampaignScalarFieldEnum = {
   endDate: 'endDate',
   isActive: 'isActive',
   isCampEnd: 'isCampEnd',
+  cost: 'cost',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -543,6 +544,7 @@ export const SaleScalarFieldEnum = {
   total: 'total',
   paidAmount: 'paidAmount',
   dueAmount: 'dueAmount',
+  dueDate: 'dueDate',
   paymentStatus: 'paymentStatus',
   refundedAmount: 'refundedAmount',
   shippingAddress: 'shippingAddress',

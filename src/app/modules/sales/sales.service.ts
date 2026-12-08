@@ -3,7 +3,11 @@ import { AppError } from "../../errors/AppError";
 import { $Enums, Prisma } from "../../generated/prisma/client";
 import { broadcastStockUpdate, type StockUpdatePayload } from "../../config/socket";
 import { getAll } from "../../services/base.service";
-import { salesHistoryQuerySchema } from "./sales.validation";
+import {
+  type CollectSalePaymentPayload,
+  salesHistoryQuerySchema,
+  type RehydrateCartPayload,
+} from "./sales.validation";
 
 const variantInclude = {
   size: true,
@@ -27,6 +31,36 @@ const stockMovementInclude = {
   },
 };
 
+type ScannedVariant = Prisma.ProductVariantGetPayload<{
+  include: typeof variantInclude;
+}>;
+
+const toScannedProduct = (variant: ScannedVariant) => {
+  const product = variant.productColor?.product;
+
+  if (!product) {
+    throw new AppError("VARIANT_DATA_CORRUPT", 500);
+  }
+
+  const sellingPriceOverride = variant.sellingPriceOverride
+    ? Number(variant.sellingPriceOverride)
+    : null;
+
+  return {
+    variantId: variant.id,
+    sku: variant.sku,
+    size: variant.size.size,
+    productName: product.name,
+    colorName: variant.productColor.colorName,
+    colorHex: variant.productColor.colorHex,
+    thumbnailUrl: variant.productColor.images[0] ?? null,
+    sellingPrice: sellingPriceOverride ?? Number(product.sellingPrice),
+    isOverridden: sellingPriceOverride !== null,
+    stockQty: variant.stockQty,
+    inStock: variant.stockQty > 0,
+  };
+};
+
 export const scanProduct = async (code: string) => {
   const variant = await prisma.productVariant.findFirst({
     where: {
@@ -39,32 +73,73 @@ export const scanProduct = async (code: string) => {
     throw new AppError("VARIANT_NOT_FOUND", 404);
   }
 
-  const product = variant.productColor?.product;
-
-  if (!product) {
-    throw new AppError("VARIANT_DATA_CORRUPT", 500);
-  }
-
-  const sellingPriceOverride = variant.sellingPriceOverride
-    ? Number(variant.sellingPriceOverride)
-    : null;
-  const sellingPrice = sellingPriceOverride ?? Number(product.sellingPrice);
-
-  return {
-    variantId: variant.id,
-    sku: variant.sku,
-    size: variant.size.size,
-    productName: product.name,
-    colorName: variant.productColor.colorName,
-    colorHex: variant.productColor.colorHex,
-    thumbnailUrl: variant.productColor.images[0] ?? null,
-    sellingPrice,
-    isOverridden: sellingPriceOverride !== null,
-    stockQty: variant.stockQty,
-    inStock: variant.stockQty > 0,
-  };
+  return toScannedProduct(variant);
 };
 
+export const rehydrateCart = async (payload: RehydrateCartPayload) => {
+  const codes = [...new Set(payload.codes)];
+  const [variants, customer] = await Promise.all([
+    prisma.productVariant.findMany({
+      where: {
+        OR: [{ sku: { in: codes } }, { qrCode: { in: codes } }],
+      },
+      include: variantInclude,
+    }),
+    payload.customerPhone
+      ? prisma.customer.findUnique({
+          where: { phone: payload.customerPhone },
+          select: {
+            id: true,
+            name: true,
+            phone: true,
+            totalDue: true,
+            totalOrders: true,
+            totalSpent: true,
+            isMember: true,
+          },
+        })
+      : Promise.resolve(null),
+  ]);
+
+  const variantsByCode = new Map<string, ScannedVariant>();
+  for (const variant of variants) {
+    for (const code of [variant.sku, variant.qrCode]) {
+      if (!codes.includes(code)) continue;
+
+      const existing = variantsByCode.get(code);
+      if (existing && existing.id !== variant.id) {
+        throw new AppError(`PRODUCT_CODE_AMBIGUOUS: ${code}`, 409);
+      }
+
+      variantsByCode.set(code, variant);
+    }
+  }
+
+  const missingCodes = codes.filter((code) => !variantsByCode.has(code));
+  if (missingCodes.length > 0) {
+    throw new AppError(`PRODUCT_CODES_NOT_FOUND: ${missingCodes.join(", ")}`, 404);
+  }
+
+  const items = payload.codes.map((code) => {
+    const variant = variantsByCode.get(code);
+    if (!variant) {
+      throw new AppError(`PRODUCT_CODE_NOT_FOUND: ${code}`, 404);
+    }
+
+    return { code, ...toScannedProduct(variant) };
+  });
+
+  return {
+    items,
+    customer: customer
+      ? {
+          ...customer,
+          totalDue: Number(customer.totalDue),
+          totalSpent: Number(customer.totalSpent),
+        }
+      : null,
+  };
+};
 
 
 
@@ -407,6 +482,11 @@ export const checkoutSale = async (payload: CheckoutSalePayload) => {
     if (dueAmount > 0 && !customer) {
       throw new AppError("A customer must be selected for sales with a due balance.", 400);
     }
+
+    const dueDate =
+      dueAmount > 0 && payload.dueDate?.trim()
+        ? new Date(payload.dueDate)
+        : null;
  
     let paymentStatus: $Enums.PaymentStatus = $Enums.PaymentStatus.UNPAID;
     if (paidAmount >= grandTotal && grandTotal > 0) {
@@ -444,6 +524,7 @@ export const checkoutSale = async (payload: CheckoutSalePayload) => {
         total: grandTotal,
         paidAmount,
         dueAmount,
+        dueDate,
         paymentStatus,
         shippingAddress: payload.shippingAddress ?? null,
         notes: combinedNotes || null,
@@ -551,7 +632,7 @@ export const checkoutSale = async (payload: CheckoutSalePayload) => {
           ? $Enums.PaymentMethod.MIX
           : payments[0].method,
     payments,
-    dueDate: payload.dueDate ?? null, // still notes-derived for now — becomes sale.dueDate once that field is added
+    dueDate: sale.dueDate?.toISOString() ?? null,
  
     notes: sale.notes,
   };
@@ -559,6 +640,131 @@ export const checkoutSale = async (payload: CheckoutSalePayload) => {
   return { invoice };
 };
  
+export const collectSalePayment = async (
+  invoiceNo: string,
+  payload: CollectSalePaymentPayload,
+  receivedById: string,
+) => {
+  const amount = Math.round(payload.amount * 100) / 100;
+
+  return prisma.$transaction(async (tx) => {
+    const sale = await tx.sale.findUnique({
+      where: { invoiceNo },
+      select: {
+        id: true,
+        customerId: true,
+        dueAmount: true,
+        status: true,
+      },
+    });
+
+    if (!sale) {
+      throw new AppError("Sale not found", 404);
+    }
+
+    if (
+      sale.status === $Enums.SaleStatus.CANCELLED ||
+      sale.status === $Enums.SaleStatus.RETURNED
+    ) {
+      throw new AppError(
+        "Cannot collect payment for a cancelled or returned sale.",
+        409,
+      );
+    }
+
+    if (Number(sale.dueAmount) <= 0) {
+      throw new AppError("This sale has no outstanding balance.", 400);
+    }
+
+    const updateResult = await tx.sale.updateMany({
+      where: {
+        id: sale.id,
+        dueAmount: { gte: amount },
+        status: {
+          notIn: [$Enums.SaleStatus.CANCELLED, $Enums.SaleStatus.RETURNED],
+        },
+      },
+      data: {
+        paidAmount: { increment: amount },
+        dueAmount: { decrement: amount },
+      },
+    });
+
+    if (updateResult.count === 0) {
+      throw new AppError(
+        "Payment amount cannot exceed the outstanding balance.",
+        400,
+      );
+    }
+
+    const updatedSale = await tx.sale.findUnique({
+      where: { id: sale.id },
+      select: {
+        paidAmount: true,
+        dueAmount: true,
+        status: true,
+      },
+    });
+
+    if (!updatedSale) {
+      throw new AppError("Sale not found", 404);
+    }
+
+    const payment = await tx.payment.create({
+      data: {
+        saleId: sale.id,
+        method: payload.method,
+        amount,
+        reference: payload.reference?.trim() || null,
+        notes: payload.notes?.trim() || null,
+        receivedById,
+      },
+    });
+
+    const remainingDue = Number(updatedSale.dueAmount);
+    const updatedSaleWithPaymentStatus = await tx.sale.update({
+      where: { id: sale.id },
+      data: {
+        paymentStatus:
+          updatedSale.status === $Enums.SaleStatus.PARTIALLY_RETURNED
+            ? $Enums.PaymentStatus.PARTIALLY_REFUNDED
+            : remainingDue === 0
+              ? $Enums.PaymentStatus.PAID
+              : $Enums.PaymentStatus.PARTIAL,
+        ...(remainingDue === 0 && { dueDate: null }),
+      },
+      select: {
+        id: true,
+        invoiceNo: true,
+        paidAmount: true,
+        dueAmount: true,
+        dueDate: true,
+        paymentStatus: true,
+      },
+    });
+
+    const customer = sale.customerId
+      ? await tx.customer.update({
+          where: { id: sale.customerId },
+          data: { totalDue: { decrement: amount } },
+          select: { id: true, totalDue: true },
+        })
+      : null;
+
+    return {
+      payment: { ...payment, amount: Number(payment.amount) },
+      sale: {
+        ...updatedSaleWithPaymentStatus,
+        paidAmount: Number(updatedSaleWithPaymentStatus.paidAmount),
+        dueAmount: Number(updatedSaleWithPaymentStatus.dueAmount),
+      },
+      customer: customer
+        ? { ...customer, totalDue: Number(customer.totalDue) }
+        : null,
+    };
+  });
+};
+
 
 
 const salesHistorySelect = {
@@ -688,6 +894,17 @@ export const getSaleByInvoiceNumber = async (invoiceNo: string) => {
         select: {
           name: true,
           email: true,
+        },
+      },
+      customer: {
+        select: {
+          id: true,
+          name: true,
+          phone: true,
+          isMember: true,
+          totalOrders: true,
+          totalSpent: true,
+          totalDue: true,
         },
       },
       payments: true,

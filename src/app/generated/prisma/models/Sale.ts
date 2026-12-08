@@ -66,6 +66,7 @@ export type SaleMinAggregateOutputType = {
   total: runtime.Decimal | null
   paidAmount: runtime.Decimal | null
   dueAmount: runtime.Decimal | null
+  dueDate: Date | null
   paymentStatus: $Enums.PaymentStatus | null
   refundedAmount: runtime.Decimal | null
   shippingAddress: string | null
@@ -94,6 +95,7 @@ export type SaleMaxAggregateOutputType = {
   total: runtime.Decimal | null
   paidAmount: runtime.Decimal | null
   dueAmount: runtime.Decimal | null
+  dueDate: Date | null
   paymentStatus: $Enums.PaymentStatus | null
   refundedAmount: runtime.Decimal | null
   shippingAddress: string | null
@@ -122,6 +124,7 @@ export type SaleCountAggregateOutputType = {
   total: number
   paidAmount: number
   dueAmount: number
+  dueDate: number
   paymentStatus: number
   refundedAmount: number
   shippingAddress: number
@@ -172,6 +175,7 @@ export type SaleMinAggregateInputType = {
   total?: true
   paidAmount?: true
   dueAmount?: true
+  dueDate?: true
   paymentStatus?: true
   refundedAmount?: true
   shippingAddress?: true
@@ -200,6 +204,7 @@ export type SaleMaxAggregateInputType = {
   total?: true
   paidAmount?: true
   dueAmount?: true
+  dueDate?: true
   paymentStatus?: true
   refundedAmount?: true
   shippingAddress?: true
@@ -228,6 +233,7 @@ export type SaleCountAggregateInputType = {
   total?: true
   paidAmount?: true
   dueAmount?: true
+  dueDate?: true
   paymentStatus?: true
   refundedAmount?: true
   shippingAddress?: true
@@ -343,6 +349,7 @@ export type SaleGroupByOutputType = {
   total: runtime.Decimal
   paidAmount: runtime.Decimal
   dueAmount: runtime.Decimal
+  dueDate: Date | null
   paymentStatus: $Enums.PaymentStatus
   refundedAmount: runtime.Decimal
   shippingAddress: string | null
@@ -394,6 +401,7 @@ export type SaleWhereInput = {
   total?: Prisma.DecimalFilter<"Sale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFilter<"Sale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFilter<"Sale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.DateTimeNullableFilter<"Sale"> | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFilter<"Sale"> | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFilter<"Sale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.StringNullableFilter<"Sale"> | string | null
@@ -432,6 +440,7 @@ export type SaleOrderByWithRelationInput = {
   total?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   dueAmount?: Prisma.SortOrder
+  dueDate?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentStatus?: Prisma.SortOrder
   refundedAmount?: Prisma.SortOrder
   shippingAddress?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -473,6 +482,7 @@ export type SaleWhereUniqueInput = Prisma.AtLeast<{
   total?: Prisma.DecimalFilter<"Sale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFilter<"Sale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFilter<"Sale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.DateTimeNullableFilter<"Sale"> | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFilter<"Sale"> | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFilter<"Sale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.StringNullableFilter<"Sale"> | string | null
@@ -511,6 +521,7 @@ export type SaleOrderByWithAggregationInput = {
   total?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   dueAmount?: Prisma.SortOrder
+  dueDate?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentStatus?: Prisma.SortOrder
   refundedAmount?: Prisma.SortOrder
   shippingAddress?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -547,6 +558,7 @@ export type SaleScalarWhereWithAggregatesInput = {
   total?: Prisma.DecimalWithAggregatesFilter<"Sale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalWithAggregatesFilter<"Sale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalWithAggregatesFilter<"Sale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Sale"> | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusWithAggregatesFilter<"Sale"> | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalWithAggregatesFilter<"Sale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.StringNullableWithAggregatesFilter<"Sale"> | string | null
@@ -571,6 +583,7 @@ export type SaleCreateInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -609,6 +622,7 @@ export type SaleUncheckedCreateInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -639,6 +653,7 @@ export type SaleUpdateInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -677,6 +692,7 @@ export type SaleUncheckedUpdateInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -711,6 +727,7 @@ export type SaleCreateManyInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -735,6 +752,7 @@ export type SaleUpdateManyMutationInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -763,6 +781,7 @@ export type SaleUncheckedUpdateManyInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -806,6 +825,7 @@ export type SaleCountOrderByAggregateInput = {
   total?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   dueAmount?: Prisma.SortOrder
+  dueDate?: Prisma.SortOrder
   paymentStatus?: Prisma.SortOrder
   refundedAmount?: Prisma.SortOrder
   shippingAddress?: Prisma.SortOrder
@@ -844,6 +864,7 @@ export type SaleMaxOrderByAggregateInput = {
   total?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   dueAmount?: Prisma.SortOrder
+  dueDate?: Prisma.SortOrder
   paymentStatus?: Prisma.SortOrder
   refundedAmount?: Prisma.SortOrder
   shippingAddress?: Prisma.SortOrder
@@ -872,6 +893,7 @@ export type SaleMinOrderByAggregateInput = {
   total?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   dueAmount?: Prisma.SortOrder
+  dueDate?: Prisma.SortOrder
   paymentStatus?: Prisma.SortOrder
   refundedAmount?: Prisma.SortOrder
   shippingAddress?: Prisma.SortOrder
@@ -1170,6 +1192,7 @@ export type SaleCreateWithoutCampaignInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -1206,6 +1229,7 @@ export type SaleUncheckedCreateWithoutCampaignInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -1269,6 +1293,7 @@ export type SaleScalarWhereInput = {
   total?: Prisma.DecimalFilter<"Sale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFilter<"Sale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFilter<"Sale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.DateTimeNullableFilter<"Sale"> | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFilter<"Sale"> | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFilter<"Sale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.StringNullableFilter<"Sale"> | string | null
@@ -1293,6 +1318,7 @@ export type SaleCreateWithoutCouponInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -1329,6 +1355,7 @@ export type SaleUncheckedCreateWithoutCouponInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -1385,6 +1412,7 @@ export type SaleCreateWithoutCouponUsageInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -1422,6 +1450,7 @@ export type SaleUncheckedCreateWithoutCouponUsageInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -1467,6 +1496,7 @@ export type SaleUpdateWithoutCouponUsageInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1504,6 +1534,7 @@ export type SaleUncheckedUpdateWithoutCouponUsageInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1533,6 +1564,7 @@ export type SaleCreateWithoutCustomerInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -1569,6 +1601,7 @@ export type SaleUncheckedCreateWithoutCustomerInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -1625,6 +1658,7 @@ export type SaleCreateWithoutExchangesInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -1662,6 +1696,7 @@ export type SaleUncheckedCreateWithoutExchangesInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -1707,6 +1742,7 @@ export type SaleUpdateWithoutExchangesInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1744,6 +1780,7 @@ export type SaleUncheckedUpdateWithoutExchangesInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1773,6 +1810,7 @@ export type SaleCreateWithoutOrderInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -1810,6 +1848,7 @@ export type SaleUncheckedCreateWithoutOrderInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -1855,6 +1894,7 @@ export type SaleUpdateWithoutOrderInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1892,6 +1932,7 @@ export type SaleUncheckedUpdateWithoutOrderInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1921,6 +1962,7 @@ export type SaleCreateWithoutPaymentsInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -1958,6 +2000,7 @@ export type SaleUncheckedCreateWithoutPaymentsInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -2003,6 +2046,7 @@ export type SaleUpdateWithoutPaymentsInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2040,6 +2084,7 @@ export type SaleUncheckedUpdateWithoutPaymentsInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2069,6 +2114,7 @@ export type SaleCreateWithoutRefundsInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -2106,6 +2152,7 @@ export type SaleUncheckedCreateWithoutRefundsInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -2151,6 +2198,7 @@ export type SaleUpdateWithoutRefundsInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2188,6 +2236,7 @@ export type SaleUncheckedUpdateWithoutRefundsInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2217,6 +2266,7 @@ export type SaleCreateWithoutItemsInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -2254,6 +2304,7 @@ export type SaleUncheckedCreateWithoutItemsInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -2299,6 +2350,7 @@ export type SaleUpdateWithoutItemsInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2336,6 +2388,7 @@ export type SaleUncheckedUpdateWithoutItemsInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2365,6 +2418,7 @@ export type SaleCreateWithoutSoldByInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -2401,6 +2455,7 @@ export type SaleUncheckedCreateWithoutSoldByInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -2460,6 +2515,7 @@ export type SaleCreateManyCampaignInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -2484,6 +2540,7 @@ export type SaleUpdateWithoutCampaignInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2520,6 +2577,7 @@ export type SaleUncheckedUpdateWithoutCampaignInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2553,6 +2611,7 @@ export type SaleUncheckedUpdateManyWithoutCampaignInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2580,6 +2639,7 @@ export type SaleCreateManyCouponInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -2604,6 +2664,7 @@ export type SaleUpdateWithoutCouponInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2640,6 +2701,7 @@ export type SaleUncheckedUpdateWithoutCouponInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2673,6 +2735,7 @@ export type SaleUncheckedUpdateManyWithoutCouponInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2700,6 +2763,7 @@ export type SaleCreateManyCustomerInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -2724,6 +2788,7 @@ export type SaleUpdateWithoutCustomerInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2760,6 +2825,7 @@ export type SaleUncheckedUpdateWithoutCustomerInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2793,6 +2859,7 @@ export type SaleUncheckedUpdateManyWithoutCustomerInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2820,6 +2887,7 @@ export type SaleCreateManySoldByInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
   paymentStatus?: $Enums.PaymentStatus
   refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: string | null
@@ -2844,6 +2912,7 @@ export type SaleUpdateWithoutSoldByInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2880,6 +2949,7 @@ export type SaleUncheckedUpdateWithoutSoldByInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2913,6 +2983,7 @@ export type SaleUncheckedUpdateManyWithoutSoldByInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2999,6 +3070,7 @@ export type SaleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   total?: boolean
   paidAmount?: boolean
   dueAmount?: boolean
+  dueDate?: boolean
   paymentStatus?: boolean
   refundedAmount?: boolean
   shippingAddress?: boolean
@@ -3038,6 +3110,7 @@ export type SaleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   total?: boolean
   paidAmount?: boolean
   dueAmount?: boolean
+  dueDate?: boolean
   paymentStatus?: boolean
   refundedAmount?: boolean
   shippingAddress?: boolean
@@ -3070,6 +3143,7 @@ export type SaleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   total?: boolean
   paidAmount?: boolean
   dueAmount?: boolean
+  dueDate?: boolean
   paymentStatus?: boolean
   refundedAmount?: boolean
   shippingAddress?: boolean
@@ -3102,6 +3176,7 @@ export type SaleSelectScalar = {
   total?: boolean
   paidAmount?: boolean
   dueAmount?: boolean
+  dueDate?: boolean
   paymentStatus?: boolean
   refundedAmount?: boolean
   shippingAddress?: boolean
@@ -3110,7 +3185,7 @@ export type SaleSelectScalar = {
   updatedAt?: boolean
 }
 
-export type SaleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "invoiceNo" | "customerId" | "soldById" | "channel" | "status" | "couponId" | "campaignId" | "utmSource" | "utmMedium" | "utmCampaign" | "utmContent" | "utmTerm" | "subtotal" | "discount" | "shippingFee" | "total" | "paidAmount" | "dueAmount" | "paymentStatus" | "refundedAmount" | "shippingAddress" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["sale"]>
+export type SaleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "invoiceNo" | "customerId" | "soldById" | "channel" | "status" | "couponId" | "campaignId" | "utmSource" | "utmMedium" | "utmCampaign" | "utmContent" | "utmTerm" | "subtotal" | "discount" | "shippingFee" | "total" | "paidAmount" | "dueAmount" | "dueDate" | "paymentStatus" | "refundedAmount" | "shippingAddress" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["sale"]>
 export type SaleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.Sale$customerArgs<ExtArgs>
   order?: boolean | Prisma.Sale$orderArgs<ExtArgs>
@@ -3171,6 +3246,7 @@ export type $SalePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     total: runtime.Decimal
     paidAmount: runtime.Decimal
     dueAmount: runtime.Decimal
+    dueDate: Date | null
     paymentStatus: $Enums.PaymentStatus
     refundedAmount: runtime.Decimal
     shippingAddress: string | null
@@ -3629,6 +3705,7 @@ export interface SaleFieldRefs {
   readonly total: Prisma.FieldRef<"Sale", 'Decimal'>
   readonly paidAmount: Prisma.FieldRef<"Sale", 'Decimal'>
   readonly dueAmount: Prisma.FieldRef<"Sale", 'Decimal'>
+  readonly dueDate: Prisma.FieldRef<"Sale", 'DateTime'>
   readonly paymentStatus: Prisma.FieldRef<"Sale", 'PaymentStatus'>
   readonly refundedAmount: Prisma.FieldRef<"Sale", 'Decimal'>
   readonly shippingAddress: Prisma.FieldRef<"Sale", 'String'>

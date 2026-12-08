@@ -15,6 +15,17 @@ export const scanProduct = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+export const rehydrateCart = catchAsync(async (req: Request, res: Response) => {
+  const result = await SalesService.rehydrateCart(req.body);
+
+  sendResponse(res, {
+    statusCode: HttpStatus.OK,
+    success: true,
+    message: "Sale cart rehydrated successfully",
+    data: result,
+  });
+});
+
 export const checkoutSale = catchAsync(async (req: Request, res: Response) => {
   const result = await SalesService.checkoutSale({
     ...req.body,
@@ -28,6 +39,23 @@ export const checkoutSale = catchAsync(async (req: Request, res: Response) => {
     data: result,
   });
 });
+
+export const collectSalePayment = catchAsync(
+  async (req: Request, res: Response) => {
+    const result = await SalesService.collectSalePayment(
+      req.params.invoiceNo as string,
+      req.body,
+      req.user.id,
+    );
+
+    sendResponse(res, {
+      statusCode: HttpStatus.CREATED,
+      success: true,
+      message: "Sale payment recorded successfully",
+      data: result,
+    });
+  },
+);
 
 export const getSalesHistory = catchAsync(async (req: Request, res: Response) => {
   const result = await SalesService.getSalesHistory(req.query);

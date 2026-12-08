@@ -45,6 +45,7 @@ router.get(
   CourierIntegrationController.getCourierWebhookLogs,
 );
 router.get("/", CourierIntegrationController.getCourierAccounts);
+router.get("/summary", CourierIntegrationController.getCourierAccountSummary);
 router.get("/:id", CourierIntegrationController.getCourierAccount);
 router.patch(
   "/:id",

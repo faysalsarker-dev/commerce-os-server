@@ -7,6 +7,7 @@ import { CourierProvider } from "../../generated/prisma/enums";
 import { AppError } from "../../errors/AppError";
 import prisma from "../../lib/prisma";
 import { createOne, deleteOne, getAll, getById } from "../../services/base.service";
+import { createSummary } from "../../services/summary.service";
 import { config } from "../../config";
 import { decrypt, encrypt } from "../../utils/crypto";
 import * as PathaoProvider from "./providers/pathao";
@@ -141,6 +142,37 @@ export const getCourierAccounts = async (
       total: result.meta.total,
     },
   };
+};
+
+export const getCourierAccountSummary = async () => {
+  const groupedCounts = await prisma.courierAccount.groupBy({
+    by: ["isActive", "isDefault"],
+    _count: { _all: true },
+  });
+
+  const counts = groupedCounts.reduce(
+    (summary, group) => {
+      const count = group._count._all;
+      summary.totalConnections += count;
+      if (group.isActive) {
+        summary.activeConnections += count;
+      } else {
+        summary.pausedConnections += count;
+      }
+      if (group.isDefault) {
+        summary.defaultConnections += count;
+      }
+      return summary;
+    },
+    {
+      totalConnections: 0,
+      activeConnections: 0,
+      pausedConnections: 0,
+      defaultConnections: 0,
+    },
+  );
+
+  return createSummary(counts);
 };
 
 export const getCourierAccountById = async (

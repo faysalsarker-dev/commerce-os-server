@@ -20,8 +20,18 @@ export type CampaignModel = runtime.Types.Result.DefaultSelection<Prisma.$Campai
 
 export type AggregateCampaign = {
   _count: CampaignCountAggregateOutputType | null
+  _avg: CampaignAvgAggregateOutputType | null
+  _sum: CampaignSumAggregateOutputType | null
   _min: CampaignMinAggregateOutputType | null
   _max: CampaignMaxAggregateOutputType | null
+}
+
+export type CampaignAvgAggregateOutputType = {
+  cost: runtime.Decimal | null
+}
+
+export type CampaignSumAggregateOutputType = {
+  cost: runtime.Decimal | null
 }
 
 export type CampaignMinAggregateOutputType = {
@@ -33,6 +43,7 @@ export type CampaignMinAggregateOutputType = {
   endDate: Date | null
   isActive: boolean | null
   isCampEnd: boolean | null
+  cost: runtime.Decimal | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -46,6 +57,7 @@ export type CampaignMaxAggregateOutputType = {
   endDate: Date | null
   isActive: boolean | null
   isCampEnd: boolean | null
+  cost: runtime.Decimal | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -59,11 +71,20 @@ export type CampaignCountAggregateOutputType = {
   endDate: number
   isActive: number
   isCampEnd: number
+  cost: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type CampaignAvgAggregateInputType = {
+  cost?: true
+}
+
+export type CampaignSumAggregateInputType = {
+  cost?: true
+}
 
 export type CampaignMinAggregateInputType = {
   id?: true
@@ -74,6 +95,7 @@ export type CampaignMinAggregateInputType = {
   endDate?: true
   isActive?: true
   isCampEnd?: true
+  cost?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -87,6 +109,7 @@ export type CampaignMaxAggregateInputType = {
   endDate?: true
   isActive?: true
   isCampEnd?: true
+  cost?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -100,6 +123,7 @@ export type CampaignCountAggregateInputType = {
   endDate?: true
   isActive?: true
   isCampEnd?: true
+  cost?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -143,6 +167,18 @@ export type CampaignAggregateArgs<ExtArgs extends runtime.Types.Extensions.Inter
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: CampaignAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: CampaignSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: CampaignMinAggregateInputType
@@ -173,6 +209,8 @@ export type CampaignGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   _count?: CampaignCountAggregateInputType | true
+  _avg?: CampaignAvgAggregateInputType
+  _sum?: CampaignSumAggregateInputType
   _min?: CampaignMinAggregateInputType
   _max?: CampaignMaxAggregateInputType
 }
@@ -186,9 +224,12 @@ export type CampaignGroupByOutputType = {
   endDate: Date | null
   isActive: boolean
   isCampEnd: boolean
+  cost: runtime.Decimal | null
   createdAt: Date
   updatedAt: Date
   _count: CampaignCountAggregateOutputType | null
+  _avg: CampaignAvgAggregateOutputType | null
+  _sum: CampaignSumAggregateOutputType | null
   _min: CampaignMinAggregateOutputType | null
   _max: CampaignMaxAggregateOutputType | null
 }
@@ -220,6 +261,7 @@ export type CampaignWhereInput = {
   endDate?: Prisma.DateTimeNullableFilter<"Campaign"> | Date | string | null
   isActive?: Prisma.BoolFilter<"Campaign"> | boolean
   isCampEnd?: Prisma.BoolFilter<"Campaign"> | boolean
+  cost?: Prisma.DecimalNullableFilter<"Campaign"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFilter<"Campaign"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Campaign"> | Date | string
   sales?: Prisma.SaleListRelationFilter
@@ -235,6 +277,7 @@ export type CampaignOrderByWithRelationInput = {
   endDate?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   isCampEnd?: Prisma.SortOrder
+  cost?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   sales?: Prisma.SaleOrderByRelationAggregateInput
@@ -253,6 +296,7 @@ export type CampaignWhereUniqueInput = Prisma.AtLeast<{
   endDate?: Prisma.DateTimeNullableFilter<"Campaign"> | Date | string | null
   isActive?: Prisma.BoolFilter<"Campaign"> | boolean
   isCampEnd?: Prisma.BoolFilter<"Campaign"> | boolean
+  cost?: Prisma.DecimalNullableFilter<"Campaign"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFilter<"Campaign"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Campaign"> | Date | string
   sales?: Prisma.SaleListRelationFilter
@@ -268,11 +312,14 @@ export type CampaignOrderByWithAggregationInput = {
   endDate?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   isCampEnd?: Prisma.SortOrder
+  cost?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CampaignCountOrderByAggregateInput
+  _avg?: Prisma.CampaignAvgOrderByAggregateInput
   _max?: Prisma.CampaignMaxOrderByAggregateInput
   _min?: Prisma.CampaignMinOrderByAggregateInput
+  _sum?: Prisma.CampaignSumOrderByAggregateInput
 }
 
 export type CampaignScalarWhereWithAggregatesInput = {
@@ -287,6 +334,7 @@ export type CampaignScalarWhereWithAggregatesInput = {
   endDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Campaign"> | Date | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"Campaign"> | boolean
   isCampEnd?: Prisma.BoolWithAggregatesFilter<"Campaign"> | boolean
+  cost?: Prisma.DecimalNullableWithAggregatesFilter<"Campaign"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Campaign"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Campaign"> | Date | string
 }
@@ -300,6 +348,7 @@ export type CampaignCreateInput = {
   endDate?: Date | string | null
   isActive?: boolean
   isCampEnd?: boolean
+  cost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sales?: Prisma.SaleCreateNestedManyWithoutCampaignInput
@@ -315,6 +364,7 @@ export type CampaignUncheckedCreateInput = {
   endDate?: Date | string | null
   isActive?: boolean
   isCampEnd?: boolean
+  cost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sales?: Prisma.SaleUncheckedCreateNestedManyWithoutCampaignInput
@@ -330,6 +380,7 @@ export type CampaignUpdateInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isCampEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sales?: Prisma.SaleUpdateManyWithoutCampaignNestedInput
@@ -345,6 +396,7 @@ export type CampaignUncheckedUpdateInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isCampEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sales?: Prisma.SaleUncheckedUpdateManyWithoutCampaignNestedInput
@@ -360,6 +412,7 @@ export type CampaignCreateManyInput = {
   endDate?: Date | string | null
   isActive?: boolean
   isCampEnd?: boolean
+  cost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -373,6 +426,7 @@ export type CampaignUpdateManyMutationInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isCampEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -386,6 +440,7 @@ export type CampaignUncheckedUpdateManyInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isCampEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -399,8 +454,13 @@ export type CampaignCountOrderByAggregateInput = {
   endDate?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   isCampEnd?: Prisma.SortOrder
+  cost?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type CampaignAvgOrderByAggregateInput = {
+  cost?: Prisma.SortOrder
 }
 
 export type CampaignMaxOrderByAggregateInput = {
@@ -412,6 +472,7 @@ export type CampaignMaxOrderByAggregateInput = {
   endDate?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   isCampEnd?: Prisma.SortOrder
+  cost?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -425,8 +486,13 @@ export type CampaignMinOrderByAggregateInput = {
   endDate?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   isCampEnd?: Prisma.SortOrder
+  cost?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type CampaignSumOrderByAggregateInput = {
+  cost?: Prisma.SortOrder
 }
 
 export type CampaignNullableScalarRelationFilter = {
@@ -452,6 +518,14 @@ export type NullableDateTimeFieldUpdateOperationsInput = {
 
 export type BoolFieldUpdateOperationsInput = {
   set?: boolean
+}
+
+export type NullableDecimalFieldUpdateOperationsInput = {
+  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -499,6 +573,7 @@ export type CampaignCreateWithoutExpensesInput = {
   endDate?: Date | string | null
   isActive?: boolean
   isCampEnd?: boolean
+  cost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sales?: Prisma.SaleCreateNestedManyWithoutCampaignInput
@@ -513,6 +588,7 @@ export type CampaignUncheckedCreateWithoutExpensesInput = {
   endDate?: Date | string | null
   isActive?: boolean
   isCampEnd?: boolean
+  cost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sales?: Prisma.SaleUncheckedCreateNestedManyWithoutCampaignInput
@@ -543,6 +619,7 @@ export type CampaignUpdateWithoutExpensesInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isCampEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sales?: Prisma.SaleUpdateManyWithoutCampaignNestedInput
@@ -557,6 +634,7 @@ export type CampaignUncheckedUpdateWithoutExpensesInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isCampEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sales?: Prisma.SaleUncheckedUpdateManyWithoutCampaignNestedInput
@@ -571,6 +649,7 @@ export type CampaignCreateWithoutSalesInput = {
   endDate?: Date | string | null
   isActive?: boolean
   isCampEnd?: boolean
+  cost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   expenses?: Prisma.ExpenseCreateNestedManyWithoutCampaignInput
@@ -585,6 +664,7 @@ export type CampaignUncheckedCreateWithoutSalesInput = {
   endDate?: Date | string | null
   isActive?: boolean
   isCampEnd?: boolean
+  cost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCampaignInput
@@ -615,6 +695,7 @@ export type CampaignUpdateWithoutSalesInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isCampEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expenses?: Prisma.ExpenseUpdateManyWithoutCampaignNestedInput
@@ -629,6 +710,7 @@ export type CampaignUncheckedUpdateWithoutSalesInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isCampEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCampaignNestedInput
@@ -683,6 +765,7 @@ export type CampaignSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   endDate?: boolean
   isActive?: boolean
   isCampEnd?: boolean
+  cost?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   sales?: boolean | Prisma.Campaign$salesArgs<ExtArgs>
@@ -699,6 +782,7 @@ export type CampaignSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   endDate?: boolean
   isActive?: boolean
   isCampEnd?: boolean
+  cost?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["campaign"]>
@@ -712,6 +796,7 @@ export type CampaignSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   endDate?: boolean
   isActive?: boolean
   isCampEnd?: boolean
+  cost?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["campaign"]>
@@ -725,11 +810,12 @@ export type CampaignSelectScalar = {
   endDate?: boolean
   isActive?: boolean
   isCampEnd?: boolean
+  cost?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CampaignOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "platform" | "trackingCode" | "startDate" | "endDate" | "isActive" | "isCampEnd" | "createdAt" | "updatedAt", ExtArgs["result"]["campaign"]>
+export type CampaignOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "platform" | "trackingCode" | "startDate" | "endDate" | "isActive" | "isCampEnd" | "cost" | "createdAt" | "updatedAt", ExtArgs["result"]["campaign"]>
 export type CampaignInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sales?: boolean | Prisma.Campaign$salesArgs<ExtArgs>
   expenses?: boolean | Prisma.Campaign$expensesArgs<ExtArgs>
@@ -753,6 +839,7 @@ export type $CampaignPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     endDate: Date | null
     isActive: boolean
     isCampEnd: boolean
+    cost: runtime.Decimal | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["campaign"]>
@@ -1188,6 +1275,7 @@ export interface CampaignFieldRefs {
   readonly endDate: Prisma.FieldRef<"Campaign", 'DateTime'>
   readonly isActive: Prisma.FieldRef<"Campaign", 'Boolean'>
   readonly isCampEnd: Prisma.FieldRef<"Campaign", 'Boolean'>
+  readonly cost: Prisma.FieldRef<"Campaign", 'Decimal'>
   readonly createdAt: Prisma.FieldRef<"Campaign", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Campaign", 'DateTime'>
 }

@@ -140,6 +140,7 @@ type CustomerLookup = {
   totalDue: number;
   totalOrders: number;
   totalSpent: number;
+  isMember: boolean;
 };
 
 export const getCustomerByPhone = async (
@@ -154,6 +155,7 @@ export const getCustomerByPhone = async (
       totalDue: true,
       totalOrders: true,
       totalSpent: true,
+      isMember: true,
     },
   });
 
@@ -163,6 +165,8 @@ export const getCustomerByPhone = async (
     ...customer,
     totalDue: customer.totalDue.toNumber(),
     totalSpent: customer.totalSpent.toNumber(),
+    totalOrders: customer.totalOrders,
+    isMember: customer.isMember,
   };
 };
 
@@ -242,7 +246,7 @@ export const recordCustomerPayment = async (
       where: {
         id: sale.id,
         customerId,
-        dueAmount: { gte: amount },
+        dueAmount: { equals: amount },
         status: {
           notIn: [$Enums.SaleStatus.CANCELLED, $Enums.SaleStatus.RETURNED],
         },
@@ -255,7 +259,7 @@ export const recordCustomerPayment = async (
 
     if (updateResult.count === 0) {
       throw new AppError(
-        "Payment exceeds the outstanding balance or this sale cannot accept payments.",
+        "Payment amount must equal the full outstanding balance; partial payments are not supported.",
         400,
       );
     }
