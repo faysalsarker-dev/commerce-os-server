@@ -85,7 +85,7 @@ Base URL: `/api/v1`
 | POST | `/sales/scan` | No | Scan a product code to look up item details during checkout. |
 | POST | `/sales/rehydrate` | Yes | Restore cart product details from SKU/QR codes, optionally resolving a customer by phone (`customer` is `null` if omitted or unmatched). Request: `{ "codes": ["sku-or-qr-code"], "customerPhone": "optional-phone" }`. Code order and duplicates are preserved. |
 | POST | `/sales/checkout` | No | Complete a sale transaction. |
-| GET | `/sales/history` | No | View paginated, table-ready sales summaries. Supports `page`, `limit`, `searchTerm` (invoice, customer name or phone), `channel`, `status`, `paymentStatus`, `dateFrom`, `dateTo`, `sortBy` and `sortOrder`. Returns customer name/phone, product quantity, date, amounts and payment status. Use `/sales/invoice/:invoiceNo` for full receipt details. |
+| GET | `/sales/history` | No | View paginated, table-ready sales summaries. Supports `page`, `limit`, `searchTerm` (invoice, customer name or phone), `channel`, `status`, `paymentStatus`, `dateFrom`, `dateTo`, `sortBy` and `sortOrder`. Returns customer name/phone, product quantity, date, amounts and payment status. Use `/sales/invoice/:invoiceNo` for full receipt details, including each item's `product`, `color` (with images), `size`, and original nested `variant` data. |
 | POST | `/sales/invoice/:invoiceNo/payments` | Yes | Record a full or partial payment against a sale's outstanding balance. Request: `{ "amount": 100, "method": "CASH", "reference": "optional", "notes": "optional" }`. The amount cannot exceed the due balance; payment, sale balance/status, and customer due total are updated atomically. |
 
 For split tender checkout, `/sales/checkout` accepts `payments` entries with an actual method, amount, and optional transaction reference. Their amounts must equal the sale total for a full payment; for a sale with a due balance, set `isFullPayment` to `false` and the remaining amount is calculated by the server.
@@ -100,7 +100,7 @@ For split tender checkout, `/sales/checkout` accepts `payments` entries with an 
 }
 ```
 
-Refunds support the same split-payout format through `POST /refund`. The sum of `payments[].amount` must equal the refund amount calculated from the returned items. Each payout is stored separately, while a refund containing multiple methods is summarized as `MIX`.
+Refunds support the same split-payout format through `POST /refund`. The server calculates returned-item value from the original item discount and a proportional share of the sale discount. Returned-item value is applied to the sale's outstanding due first; `payments[].amount` records only the remaining cash payout. If the returned value fully offsets the due, `payments` may be empty. Each payout is stored separately, while a refund containing multiple methods is summarized as `MIX`.
 
 Returns must reference the original `saleId` and `saleItemId` through `POST /refund`; the legacy `/sales/return` endpoint that accepted an unrelated variant and quantity has been removed. Refund processing is authenticated. Refund records are immutable through the API.
 

@@ -54,16 +54,12 @@ const mapPaymentMethod = (method?: string): $Enums.PaymentMethod => {
 };
 
 export const createRefund = async (payload: CreateRefundPayload) => {
-  if (payload.method?.toUpperCase() === "MIX" && !payload.payments) {
-    throw new AppError(
-      "MIX refund method requires individual refund payment entries.",
-      400,
-    );
-  }
-
   const refundMethod = mapPaymentMethod(payload.method);
 
   const transactionResult = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw<Array<{ id: string }>>(
+      Prisma.sql`SELECT "id" FROM "Sale" WHERE "id" = ${payload.saleId} FOR UPDATE`,
+    );
     const lockIds = [...new Set(payload.items.map((item) => item.saleItemId))].sort();
     if (lockIds.length) {
       await tx.$queryRaw<Array<{ id: string }>>(
@@ -78,6 +74,7 @@ export const createRefund = async (payload: CreateRefundPayload) => {
         refunds: {
           include: {
             items: true,
+            payments: true,
           },
         },
         exchanges: { include: { items: true } },
@@ -128,9 +125,49 @@ export const createRefund = async (payload: CreateRefundPayload) => {
       }
     }
 
+    const itemSubtotalCents = sale.items.map((item) =>
+      Math.max(0, Math.round(Number(item.subtotal) * 100)),
+    );
+    const saleSubtotalCents = itemSubtotalCents.reduce(
+      (sum, amount) => sum + amount,
+      0,
+    );
+    const saleDiscountCents = Math.min(
+      Math.max(0, Math.round(Number(sale.discount) * 100)),
+      saleSubtotalCents,
+    );
+    const itemSaleDiscountCents = itemSubtotalCents.map((itemSubtotal) =>
+      saleSubtotalCents > 0
+        ? Math.floor((saleDiscountCents * itemSubtotal) / saleSubtotalCents)
+        : 0,
+    );
+    const discountRemainders = itemSubtotalCents
+      .map((itemSubtotal, index) => ({
+        index,
+        remainder:
+          saleSubtotalCents > 0
+            ? (saleDiscountCents * itemSubtotal) % saleSubtotalCents
+            : 0,
+      }))
+      .sort((a, b) => b.remainder - a.remainder || a.index - b.index);
+    let unallocatedDiscountCents =
+      saleDiscountCents -
+      itemSaleDiscountCents.reduce((sum, amount) => sum + amount, 0);
+    for (const { index } of discountRemainders) {
+      if (unallocatedDiscountCents === 0) break;
+      itemSaleDiscountCents[index] += 1;
+      unallocatedDiscountCents -= 1;
+    }
+    const netRefundableCentsByItem = new Map(
+      sale.items.map((item, index) => [
+        item.id,
+        Math.max(0, itemSubtotalCents[index] - itemSaleDiscountCents[index]),
+      ]),
+    );
+
     const preparedRefundItems: Prisma.RefundItemCreateWithoutRefundInput[] = [];
     const stockUpdates: StockUpdatePayload[] = [];
-    let totalRefundAmount = 0;
+    let totalRefundCents = 0;
 
     for (const itemInput of payload.items) {
       const saleItem = sale.items.find((si) => si.id === itemInput.saleItemId);
@@ -152,15 +189,26 @@ export const createRefund = async (payload: CreateRefundPayload) => {
         );
       }
 
-      // Compute item refund amount if not passed explicitly
-      const perUnitSubtotal = Number(saleItem.subtotal) / saleItem.quantity;
-      const calculatedAmount = Math.round(
-        (itemInput.amount !== undefined
-          ? itemInput.amount
-          : perUnitSubtotal * itemInput.quantity) * 100,
-      ) / 100;
+      const netRefundableCents =
+        netRefundableCentsByItem.get(saleItem.id) ?? 0;
+      const calculatedAmountCents =
+        saleItem.quantity > 0
+          ? Math.round(
+              (netRefundableCents * itemInput.quantity) / saleItem.quantity,
+            )
+          : 0;
+      if (
+        itemInput.amount !== undefined &&
+        Math.round(itemInput.amount * 100) !== calculatedAmountCents
+      ) {
+        throw new AppError(
+          "Refund amount changed. Refresh the sale and try again.",
+          409,
+        );
+      }
+      const calculatedAmount = calculatedAmountCents / 100;
 
-      totalRefundAmount += calculatedAmount;
+      totalRefundCents += calculatedAmountCents;
 
       // 2. Increment stock quantity in ProductVariant
       const updatedVariant = await tx.productVariant.update({
@@ -213,28 +261,45 @@ export const createRefund = async (payload: CreateRefundPayload) => {
       );
     }
 
+    const totalRefundAmount = totalRefundCents / 100;
+    const dueAmountCents = Math.max(0, Math.round(Number(sale.dueAmount) * 100));
+    const dueOffsetCents = Math.min(totalRefundCents, dueAmountCents);
+    const cashPayoutCents = totalRefundCents - dueOffsetCents;
+
+    if (
+      cashPayoutCents > 0 &&
+      refundMethod === $Enums.PaymentMethod.MIX &&
+      !payload.payments
+    ) {
+      throw new AppError(
+        "MIX refund method requires individual refund payment entries.",
+        400,
+      );
+    }
+
     const refundPayments = payload.payments
       ? payload.payments.map((payment) => ({
           method: payment.method,
           amount: Math.round(payment.amount * 100) / 100,
           reference: payment.reference ?? null,
         }))
-      : [
-          {
-            method: refundMethod,
-            amount: Math.round(totalRefundAmount * 100) / 100,
-            reference: null,
-          },
-        ];
+      : cashPayoutCents > 0
+        ? [
+            {
+              method: refundMethod,
+              amount: cashPayoutCents / 100,
+              reference: null,
+            },
+          ]
+        : [];
     const refundPaymentCents = refundPayments.reduce(
       (sum, payment) => sum + Math.round(payment.amount * 100),
       0,
     );
-    const totalRefundCents = Math.round(totalRefundAmount * 100);
 
-    if (refundPaymentCents !== totalRefundCents) {
+    if (refundPaymentCents !== cashPayoutCents) {
       throw new AppError(
-        "Refund payment amounts must equal the total refund amount.",
+        "Refund payment amounts must equal the cash payout after applying the sale's due balance.",
         400,
       );
     }
@@ -244,18 +309,35 @@ export const createRefund = async (payload: CreateRefundPayload) => {
     ) {
       throw new AppError("Refund amount cannot exceed the remaining sale value.", 400);
     }
-    if (
-      totalRefundCents >
-      Math.round((Number(sale.paidAmount) - Number(sale.refundedAmount)) * 100)
-    ) {
-      throw new AppError("Refund amount cannot exceed the sale's remaining collected payments.", 400);
+
+    const alreadyPaidOutCents = sale.refunds.reduce(
+      (sum, refund) =>
+        sum +
+        refund.payments.reduce(
+          (paymentSum, payment) =>
+            paymentSum + Math.round(Number(payment.amount) * 100),
+          0,
+        ),
+      0,
+    );
+    const availablePaidCents = Math.max(
+      0,
+      Math.round(Number(sale.paidAmount) * 100) - alreadyPaidOutCents,
+    );
+    if (cashPayoutCents > availablePaidCents) {
+      throw new AppError(
+        "Cash payout cannot exceed the sale's remaining collected payments.",
+        400,
+      );
     }
 
     const refundMethods = new Set(refundPayments.map((payment) => payment.method));
     const aggregateRefundMethod =
-      refundMethods.size > 1
-        ? $Enums.PaymentMethod.MIX
-        : refundPayments[0].method;
+      refundPayments.length === 0
+        ? $Enums.PaymentMethod.CASH
+        : refundMethods.size > 1
+          ? $Enums.PaymentMethod.MIX
+          : refundPayments[0].method;
 
     // 4. Create Refund record with its item and payout ledgers
     const refund = await tx.refund.create({
@@ -268,9 +350,11 @@ export const createRefund = async (payload: CreateRefundPayload) => {
         items: {
           create: preparedRefundItems,
         },
-        payments: {
-          create: refundPayments,
-        },
+        ...(refundPayments.length > 0 && {
+          payments: {
+            create: refundPayments,
+          },
+        }),
       },
       include: {
         payments: true,
@@ -290,7 +374,8 @@ export const createRefund = async (payload: CreateRefundPayload) => {
     });
 
     // 5. Update Sale refundedAmount and statuses
-    const newTotalRefunded = Number(sale.refundedAmount) + totalRefundAmount;
+    const newTotalRefunded =
+      (Math.round(Number(sale.refundedAmount) * 100) + totalRefundCents) / 100;
 
     let isFullyRefunded = true;
     for (const si of sale.items) {
@@ -305,6 +390,7 @@ export const createRefund = async (payload: CreateRefundPayload) => {
       ? $Enums.SaleStatus.RETURNED
       : $Enums.SaleStatus.PARTIALLY_RETURNED;
 
+    const remainingDueCents = dueAmountCents - dueOffsetCents;
     const newPaymentStatus = isFullyRefunded
       ? $Enums.PaymentStatus.REFUNDED
       : $Enums.PaymentStatus.PARTIALLY_REFUNDED;
@@ -313,10 +399,27 @@ export const createRefund = async (payload: CreateRefundPayload) => {
       where: { id: sale.id },
       data: {
         refundedAmount: newTotalRefunded,
+        dueAmount: remainingDueCents / 100,
+        ...(remainingDueCents === 0 && { dueDate: null }),
         status: newSaleStatus,
         paymentStatus: newPaymentStatus,
       },
     });
+    if (dueOffsetCents > 0 && sale.customerId) {
+      const customerDueUpdate = await tx.customer.updateMany({
+        where: {
+          id: sale.customerId,
+          totalDue: { gte: dueOffsetCents / 100 },
+        },
+        data: { totalDue: { decrement: dueOffsetCents / 100 } },
+      });
+      if (customerDueUpdate.count === 0) {
+        throw new AppError(
+          "Customer due balance is lower than the amount being offset.",
+          409,
+        );
+      }
+    }
     if (isFullyRefunded) {
       const linkedOrder = await tx.order.findUnique({
         where: { saleId: sale.id },
@@ -425,6 +528,7 @@ export const getRefundsBySaleId = async (saleId: string) => {
       createdAt: "desc",
     },
   });
+console.log("refund data ",refunds)
 
   return refunds;
 };

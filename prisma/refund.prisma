@@ -6,8 +6,8 @@ model Refund {
   items RefundItem[]
   payments RefundPayment[]
 
-  amount Decimal       @db.Decimal(10, 2)   // sum of RefundItem.amount
-  method PaymentMethod                       // payout method — may differ from how they originally paid
+  amount Decimal       @db.Decimal(10, 2)   // returned-item value, including any amount applied to sale due
+  method PaymentMethod                       // payout method summary; CASH when no payout is made
   reason String?
 
   processedById String
@@ -27,7 +27,7 @@ model RefundPayment {
   refund   Refund @relation(fields: [refundId], references: [id], onDelete: Cascade)
 
   method    PaymentMethod
-  amount    Decimal       @db.Decimal(10, 2)
+  amount    Decimal       @db.Decimal(10, 2) // cash payout; may be less than Refund.amount when due is offset
   reference String?
   createdAt DateTime      @default(now())
 

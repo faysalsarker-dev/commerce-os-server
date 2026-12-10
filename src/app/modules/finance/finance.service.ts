@@ -188,6 +188,9 @@ export const getFinanceReport = async (
     refundedAt: { gte: rangeStart, lt: rangeEnd },
     sale: saleWhere,
   };
+  const refundPayoutWhere: Prisma.RefundPaymentWhereInput = {
+    refund: refundWhere,
+  };
 
   const [
     salesAggregate,
@@ -196,6 +199,7 @@ export const getFinanceReport = async (
     incomeAggregate,
     expensesAggregate,
     refundsAggregate,
+    refundPayoutAggregate,
     dueAggregate,
     dueCount,
     lowStockVariants,
@@ -225,6 +229,10 @@ export const getFinanceReport = async (
     }),
     prisma.refund.aggregate({
       where: refundWhere,
+      _sum: { amount: true },
+    }),
+    prisma.refundPayment.aggregate({
+      where: refundPayoutWhere,
       _sum: { amount: true },
     }),
     prisma.sale.aggregate({
@@ -320,6 +328,7 @@ export const getFinanceReport = async (
 
   const grossSales = toNumber(salesAggregate._sum.total);
   const refundsTotal = toNumber(refundsAggregate._sum.amount);
+  const cashRefundsTotal = toNumber(refundPayoutAggregate._sum.amount);
   const netSales = grossSales - refundsTotal;
   const income = toNumber(incomeAggregate._sum.amount);
   const expensesTotal = toNumber(expensesAggregate._sum.amount);
@@ -468,7 +477,7 @@ export const getFinanceReport = async (
       netSales,
       income,
       expenses: expensesTotal,
-      netCashFlow: income - expensesTotal - refundsTotal,
+      netCashFlow: income - expensesTotal - cashRefundsTotal,
       refunds: refundsTotal,
       outstandingDues: toNumber(dueAggregate._sum.dueAmount),
       totalSalesCount: salesCount,

@@ -910,10 +910,17 @@ export const getSaleByInvoiceNumber = async (invoiceNo: string) => {
       payments: true,
     },
   });
-
   if (!sale) {
     throw new AppError("Sale not found", 404);
   }
 
-  return sale;
+  return {
+    ...sale,
+    items: sale.items.map((item) => ({
+      ...item,
+      product: item.variant.productColor.product,
+      color: item.variant.productColor,
+      size: item.variant.size,
+    })),
+  };
 };

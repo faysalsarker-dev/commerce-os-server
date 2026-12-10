@@ -42,7 +42,6 @@ export const createRefundSchema = z.object({
         reference: z.preprocess(emptyToUndefined, z.string().optional()),
       }),
     )
-    .min(1, "At least one refund payment is required")
     .optional(),
   reason: z.preprocess(emptyToUndefined, z.string().optional()),
   processedById: z.preprocess(emptyToUndefined, z.string().optional()),
