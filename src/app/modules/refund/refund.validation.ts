@@ -61,7 +61,9 @@ export const createExchangeSchema = z.object({
 export const getRefundsQuerySchema = z.object({
   saleId: z.preprocess(emptyToUndefined, z.string().optional()),
   processedById: z.preprocess(emptyToUndefined, z.string().optional()),
-  page: z.coerce.number().optional(),
-  limit: z.coerce.number().optional(),
-  searchTerm: z.preprocess(emptyToUndefined, z.string().optional()),
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(100).default(10),
+  searchTerm: z.preprocess(emptyToUndefined, z.string().trim().max(100).optional()),
+  sortBy: z.enum(["createdAt", "refundedAt", "amount"]).default("refundedAt"),
+  sortOrder: z.enum(["asc", "desc"]).default("desc"),
 });

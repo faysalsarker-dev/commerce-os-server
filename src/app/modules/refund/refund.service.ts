@@ -2,8 +2,8 @@ import prisma from "../../lib/prisma";
 import { AppError } from "../../errors/AppError";
 import { $Enums, Prisma } from "../../generated/prisma/client";
 import { broadcastStockUpdate, type StockUpdatePayload } from "../../config/socket";
-import { getAll, getById } from "../../services/base.service";
-import { Refund } from "../../generated/prisma/client";
+import { getById } from "../../services/base.service";
+import { getRefundsQuerySchema } from "./refund.validation";
 
 export type CreateRefundPayload = {
   saleId: string;
@@ -453,56 +453,151 @@ export const createRefund = async (payload: CreateRefundPayload) => {
   };
 };
 
-export const getRefunds = async (query: Record<string, any>) => {
-  const result = await getAll<Refund>(prisma.refund, query, ["reason"], {
-    sale: {
-      include: {
-        customer: true,
-      },
-    },
-    items: {
-      include: {
-        saleItem: true,
-      },
-    },
-    payments: true,
-    processedBy: {
+export const getRefunds = async (query: Record<string, unknown>) => {
+  const filters = getRefundsQuerySchema.parse(query);
+  const conditions: Prisma.RefundWhereInput[] = [];
+
+  if (filters.saleId) conditions.push({ saleId: filters.saleId });
+  if (filters.processedById) {
+    conditions.push({ processedById: filters.processedById });
+  }
+  if (filters.searchTerm) {
+    conditions.push({
+      OR: [
+        {
+          sale: {
+            invoiceNo: { contains: filters.searchTerm, mode: "insensitive" },
+          },
+        },
+        {
+          sale: {
+            customer: {
+              is: {
+                name: { contains: filters.searchTerm, mode: "insensitive" },
+              },
+            },
+          },
+        },
+        {
+          sale: {
+            customer: {
+              is: {
+                phone: { contains: filters.searchTerm, mode: "insensitive" },
+              },
+            },
+          },
+        },
+      ],
+    });
+  }
+
+  const where: Prisma.RefundWhereInput = conditions.length
+    ? { AND: conditions }
+    : {};
+  const skip = (filters.page - 1) * filters.limit;
+  const [data, total] = await Promise.all([
+    prisma.refund.findMany({
+      where,
       select: {
         id: true,
-        name: true,
-        email: true,
+        amount: true,
+        refundedAt: true,
+        sale: {
+          select: {
+            invoiceNo: true,
+            createdAt: true,
+            customer: {
+              select: { id: true, name: true, phone: true, email: true },
+            },
+          },
+        },
+        items: {
+          select: { quantity: true },
+        },
+        processedBy: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        },
       },
-    },
-  });
+      orderBy: { [filters.sortBy]: filters.sortOrder },
+      skip,
+      take: filters.limit,
+    }),
+    prisma.refund.count({ where }),
+  ]);
+  const totalPages = Math.ceil(total / filters.limit);
 
   return {
-    data: result.data,
-    meta: result.meta,
+    data: data.map((refund) => ({
+      id: refund.id,
+      amount: refund.amount,
+      quantity: refund.items.reduce((sum, item) => sum + item.quantity, 0),
+      invoiceNo: refund.sale.invoiceNo,
+      invoiceDate: refund.sale.createdAt,
+      paymentDate: refund.refundedAt,
+      customer: refund.sale.customer,
+      processedBy: refund.processedBy,
+    })),
+    meta: {
+      total,
+      page: filters.page,
+      limit: filters.limit,
+      totalPages,
+      hasNextPage: filters.page < totalPages,
+      hasPrevPage: filters.page > 1,
+    },
   };
 };
 
-export const getRefundById = async (id: string): Promise<Refund> => {
-  const refund = await getById<Refund>(prisma.refund, id, {
-    sale: {
-      include: {
-        customer: true,
+const refundDetailInclude = {
+  sale: {
+    include: {
+      customer: true,
+    },
+  },
+  items: {
+    include: {
+      saleItem: {
+        include: {
+          variant: {
+            include: {
+              size: true,
+              productColor: {
+                include: {
+                  product: {
+                    include: {
+                      category: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
       },
     },
-    items: {
-      include: {
-        saleItem: true,
-      },
+  },
+  payments: true,
+  processedBy: {
+    select: {
+      id: true,
+      name: true,
+      email: true,
     },
-    payments: true,
-    processedBy: {
-      select: {
-        id: true,
-        name: true,
-        email: true,
-      },
-    },
-  });
+  },
+} satisfies Prisma.RefundInclude;
 
+type RefundDetail = Prisma.RefundGetPayload<{ include: typeof refundDetailInclude }>;
+
+export const getRefundById = async (id: string): Promise<RefundDetail> => {
+  const refund = await getById<RefundDetail>(
+    prisma.refund,
+    id,
+    refundDetailInclude,
+  );
   return refund;
 };
 
