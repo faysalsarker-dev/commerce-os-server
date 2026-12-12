@@ -79,6 +79,8 @@ enum ExchangeStatus {
 enum PaymentMethod {
   CASH
   BKASH
+  NAGAD
+  ROCKET
   CARD
   BANK_TRANSFER
   MIX
@@ -88,6 +90,7 @@ enum PaymentStatus {
   PAID
   UNPAID
   PARTIAL
+  PARTIALLY_REFUNDED
   REFUNDED
 }
 

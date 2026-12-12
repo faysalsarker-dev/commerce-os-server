@@ -3,6 +3,9 @@ model Refund {
   saleId String
   sale   Sale   @relation(fields: [saleId], references: [id], onDelete: Cascade)
 
+  idempotencyKey String? @unique
+
+  exchangeReturn Exchange? @relation("ExchangeReturnRefund")
   items RefundItem[]
   payments RefundPayment[]
 

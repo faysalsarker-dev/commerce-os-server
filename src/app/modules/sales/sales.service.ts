@@ -908,6 +908,26 @@ export const getSaleByInvoiceNumber = async (invoiceNo: string) => {
         },
       },
       payments: true,
+      refunds: {
+        orderBy: {
+          createdAt: "desc",
+        },
+        include: {
+          payments: true,
+          items: {
+            include: {
+              saleItem: true,
+            },
+          },
+          processedBy: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            },
+          },
+        },
+      },
     },
   });
   if (!sale) {
@@ -916,6 +936,7 @@ export const getSaleByInvoiceNumber = async (invoiceNo: string) => {
 
   return {
     ...sale,
+    hasRefund: sale.refunds.length > 0,
     items: sale.items.map((item) => ({
       ...item,
       product: item.variant.productColor.product,

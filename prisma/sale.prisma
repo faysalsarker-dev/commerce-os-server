@@ -17,6 +17,7 @@ model Sale {
   payments Payment[]
   refunds  Refund[]
   exchanges Exchange[]
+  replacementForExchange Exchange? @relation("ExchangeReplacementSale")
 
   couponId    String?
   coupon      Coupon?      @relation(fields: [couponId], references: [id], onDelete: SetNull)

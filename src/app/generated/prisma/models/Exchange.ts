@@ -20,8 +20,22 @@ export type ExchangeModel = runtime.Types.Result.DefaultSelection<Prisma.$Exchan
 
 export type AggregateExchange = {
   _count: ExchangeCountAggregateOutputType | null
+  _avg: ExchangeAvgAggregateOutputType | null
+  _sum: ExchangeSumAggregateOutputType | null
   _min: ExchangeMinAggregateOutputType | null
   _max: ExchangeMaxAggregateOutputType | null
+}
+
+export type ExchangeAvgAggregateOutputType = {
+  returnAmount: runtime.Decimal | null
+  dueOffsetAmount: runtime.Decimal | null
+  payoutAmount: runtime.Decimal | null
+}
+
+export type ExchangeSumAggregateOutputType = {
+  returnAmount: runtime.Decimal | null
+  dueOffsetAmount: runtime.Decimal | null
+  payoutAmount: runtime.Decimal | null
 }
 
 export type ExchangeMinAggregateOutputType = {
@@ -30,6 +44,13 @@ export type ExchangeMinAggregateOutputType = {
   status: $Enums.ExchangeStatus | null
   reason: string | null
   processedById: string | null
+  replacementSaleId: string | null
+  returnRefundId: string | null
+  returnAmount: runtime.Decimal | null
+  dueOffsetAmount: runtime.Decimal | null
+  payoutAmount: runtime.Decimal | null
+  payoutMethod: $Enums.PaymentMethod | null
+  payoutReference: string | null
   createdAt: Date | null
 }
 
@@ -39,6 +60,13 @@ export type ExchangeMaxAggregateOutputType = {
   status: $Enums.ExchangeStatus | null
   reason: string | null
   processedById: string | null
+  replacementSaleId: string | null
+  returnRefundId: string | null
+  returnAmount: runtime.Decimal | null
+  dueOffsetAmount: runtime.Decimal | null
+  payoutAmount: runtime.Decimal | null
+  payoutMethod: $Enums.PaymentMethod | null
+  payoutReference: string | null
   createdAt: Date | null
 }
 
@@ -48,10 +76,29 @@ export type ExchangeCountAggregateOutputType = {
   status: number
   reason: number
   processedById: number
+  replacementSaleId: number
+  returnRefundId: number
+  returnAmount: number
+  dueOffsetAmount: number
+  payoutAmount: number
+  payoutMethod: number
+  payoutReference: number
   createdAt: number
   _all: number
 }
 
+
+export type ExchangeAvgAggregateInputType = {
+  returnAmount?: true
+  dueOffsetAmount?: true
+  payoutAmount?: true
+}
+
+export type ExchangeSumAggregateInputType = {
+  returnAmount?: true
+  dueOffsetAmount?: true
+  payoutAmount?: true
+}
 
 export type ExchangeMinAggregateInputType = {
   id?: true
@@ -59,6 +106,13 @@ export type ExchangeMinAggregateInputType = {
   status?: true
   reason?: true
   processedById?: true
+  replacementSaleId?: true
+  returnRefundId?: true
+  returnAmount?: true
+  dueOffsetAmount?: true
+  payoutAmount?: true
+  payoutMethod?: true
+  payoutReference?: true
   createdAt?: true
 }
 
@@ -68,6 +122,13 @@ export type ExchangeMaxAggregateInputType = {
   status?: true
   reason?: true
   processedById?: true
+  replacementSaleId?: true
+  returnRefundId?: true
+  returnAmount?: true
+  dueOffsetAmount?: true
+  payoutAmount?: true
+  payoutMethod?: true
+  payoutReference?: true
   createdAt?: true
 }
 
@@ -77,6 +138,13 @@ export type ExchangeCountAggregateInputType = {
   status?: true
   reason?: true
   processedById?: true
+  replacementSaleId?: true
+  returnRefundId?: true
+  returnAmount?: true
+  dueOffsetAmount?: true
+  payoutAmount?: true
+  payoutMethod?: true
+  payoutReference?: true
   createdAt?: true
   _all?: true
 }
@@ -119,6 +187,18 @@ export type ExchangeAggregateArgs<ExtArgs extends runtime.Types.Extensions.Inter
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: ExchangeAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: ExchangeSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: ExchangeMinAggregateInputType
@@ -149,6 +229,8 @@ export type ExchangeGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   _count?: ExchangeCountAggregateInputType | true
+  _avg?: ExchangeAvgAggregateInputType
+  _sum?: ExchangeSumAggregateInputType
   _min?: ExchangeMinAggregateInputType
   _max?: ExchangeMaxAggregateInputType
 }
@@ -159,8 +241,17 @@ export type ExchangeGroupByOutputType = {
   status: $Enums.ExchangeStatus
   reason: string | null
   processedById: string | null
+  replacementSaleId: string | null
+  returnRefundId: string | null
+  returnAmount: runtime.Decimal
+  dueOffsetAmount: runtime.Decimal
+  payoutAmount: runtime.Decimal
+  payoutMethod: $Enums.PaymentMethod | null
+  payoutReference: string | null
   createdAt: Date
   _count: ExchangeCountAggregateOutputType | null
+  _avg: ExchangeAvgAggregateOutputType | null
+  _sum: ExchangeSumAggregateOutputType | null
   _min: ExchangeMinAggregateOutputType | null
   _max: ExchangeMaxAggregateOutputType | null
 }
@@ -189,9 +280,18 @@ export type ExchangeWhereInput = {
   status?: Prisma.EnumExchangeStatusFilter<"Exchange"> | $Enums.ExchangeStatus
   reason?: Prisma.StringNullableFilter<"Exchange"> | string | null
   processedById?: Prisma.StringNullableFilter<"Exchange"> | string | null
+  replacementSaleId?: Prisma.StringNullableFilter<"Exchange"> | string | null
+  returnRefundId?: Prisma.StringNullableFilter<"Exchange"> | string | null
+  returnAmount?: Prisma.DecimalFilter<"Exchange"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: Prisma.DecimalFilter<"Exchange"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: Prisma.DecimalFilter<"Exchange"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: Prisma.EnumPaymentMethodNullableFilter<"Exchange"> | $Enums.PaymentMethod | null
+  payoutReference?: Prisma.StringNullableFilter<"Exchange"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Exchange"> | Date | string
   sale?: Prisma.XOR<Prisma.SaleScalarRelationFilter, Prisma.SaleWhereInput>
   processedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  replacementSale?: Prisma.XOR<Prisma.SaleNullableScalarRelationFilter, Prisma.SaleWhereInput> | null
+  returnRefund?: Prisma.XOR<Prisma.RefundNullableScalarRelationFilter, Prisma.RefundWhereInput> | null
   items?: Prisma.ExchangeItemListRelationFilter
 }
 
@@ -201,14 +301,25 @@ export type ExchangeOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   reason?: Prisma.SortOrderInput | Prisma.SortOrder
   processedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  replacementSaleId?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnRefundId?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnAmount?: Prisma.SortOrder
+  dueOffsetAmount?: Prisma.SortOrder
+  payoutAmount?: Prisma.SortOrder
+  payoutMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  payoutReference?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   sale?: Prisma.SaleOrderByWithRelationInput
   processedBy?: Prisma.UserOrderByWithRelationInput
+  replacementSale?: Prisma.SaleOrderByWithRelationInput
+  returnRefund?: Prisma.RefundOrderByWithRelationInput
   items?: Prisma.ExchangeItemOrderByRelationAggregateInput
 }
 
 export type ExchangeWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  replacementSaleId?: string
+  returnRefundId?: string
   AND?: Prisma.ExchangeWhereInput | Prisma.ExchangeWhereInput[]
   OR?: Prisma.ExchangeWhereInput[]
   NOT?: Prisma.ExchangeWhereInput | Prisma.ExchangeWhereInput[]
@@ -216,11 +327,18 @@ export type ExchangeWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumExchangeStatusFilter<"Exchange"> | $Enums.ExchangeStatus
   reason?: Prisma.StringNullableFilter<"Exchange"> | string | null
   processedById?: Prisma.StringNullableFilter<"Exchange"> | string | null
+  returnAmount?: Prisma.DecimalFilter<"Exchange"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: Prisma.DecimalFilter<"Exchange"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: Prisma.DecimalFilter<"Exchange"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: Prisma.EnumPaymentMethodNullableFilter<"Exchange"> | $Enums.PaymentMethod | null
+  payoutReference?: Prisma.StringNullableFilter<"Exchange"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Exchange"> | Date | string
   sale?: Prisma.XOR<Prisma.SaleScalarRelationFilter, Prisma.SaleWhereInput>
   processedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  replacementSale?: Prisma.XOR<Prisma.SaleNullableScalarRelationFilter, Prisma.SaleWhereInput> | null
+  returnRefund?: Prisma.XOR<Prisma.RefundNullableScalarRelationFilter, Prisma.RefundWhereInput> | null
   items?: Prisma.ExchangeItemListRelationFilter
-}, "id">
+}, "id" | "replacementSaleId" | "returnRefundId">
 
 export type ExchangeOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -228,10 +346,19 @@ export type ExchangeOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   reason?: Prisma.SortOrderInput | Prisma.SortOrder
   processedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  replacementSaleId?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnRefundId?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnAmount?: Prisma.SortOrder
+  dueOffsetAmount?: Prisma.SortOrder
+  payoutAmount?: Prisma.SortOrder
+  payoutMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  payoutReference?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.ExchangeCountOrderByAggregateInput
+  _avg?: Prisma.ExchangeAvgOrderByAggregateInput
   _max?: Prisma.ExchangeMaxOrderByAggregateInput
   _min?: Prisma.ExchangeMinOrderByAggregateInput
+  _sum?: Prisma.ExchangeSumOrderByAggregateInput
 }
 
 export type ExchangeScalarWhereWithAggregatesInput = {
@@ -243,6 +370,13 @@ export type ExchangeScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumExchangeStatusWithAggregatesFilter<"Exchange"> | $Enums.ExchangeStatus
   reason?: Prisma.StringNullableWithAggregatesFilter<"Exchange"> | string | null
   processedById?: Prisma.StringNullableWithAggregatesFilter<"Exchange"> | string | null
+  replacementSaleId?: Prisma.StringNullableWithAggregatesFilter<"Exchange"> | string | null
+  returnRefundId?: Prisma.StringNullableWithAggregatesFilter<"Exchange"> | string | null
+  returnAmount?: Prisma.DecimalWithAggregatesFilter<"Exchange"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: Prisma.DecimalWithAggregatesFilter<"Exchange"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: Prisma.DecimalWithAggregatesFilter<"Exchange"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: Prisma.EnumPaymentMethodNullableWithAggregatesFilter<"Exchange"> | $Enums.PaymentMethod | null
+  payoutReference?: Prisma.StringNullableWithAggregatesFilter<"Exchange"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Exchange"> | Date | string
 }
 
@@ -250,9 +384,16 @@ export type ExchangeCreateInput = {
   id?: string
   status?: $Enums.ExchangeStatus
   reason?: string | null
+  returnAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: $Enums.PaymentMethod | null
+  payoutReference?: string | null
   createdAt?: Date | string
   sale: Prisma.SaleCreateNestedOneWithoutExchangesInput
   processedBy?: Prisma.UserCreateNestedOneWithoutExchangesProcessedInput
+  replacementSale?: Prisma.SaleCreateNestedOneWithoutReplacementForExchangeInput
+  returnRefund?: Prisma.RefundCreateNestedOneWithoutExchangeReturnInput
   items?: Prisma.ExchangeItemCreateNestedManyWithoutExchangeInput
 }
 
@@ -262,6 +403,13 @@ export type ExchangeUncheckedCreateInput = {
   status?: $Enums.ExchangeStatus
   reason?: string | null
   processedById?: string | null
+  replacementSaleId?: string | null
+  returnRefundId?: string | null
+  returnAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: $Enums.PaymentMethod | null
+  payoutReference?: string | null
   createdAt?: Date | string
   items?: Prisma.ExchangeItemUncheckedCreateNestedManyWithoutExchangeInput
 }
@@ -270,9 +418,16 @@ export type ExchangeUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumExchangeStatusFieldUpdateOperationsInput | $Enums.ExchangeStatus
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  payoutReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sale?: Prisma.SaleUpdateOneRequiredWithoutExchangesNestedInput
   processedBy?: Prisma.UserUpdateOneWithoutExchangesProcessedNestedInput
+  replacementSale?: Prisma.SaleUpdateOneWithoutReplacementForExchangeNestedInput
+  returnRefund?: Prisma.RefundUpdateOneWithoutExchangeReturnNestedInput
   items?: Prisma.ExchangeItemUpdateManyWithoutExchangeNestedInput
 }
 
@@ -282,6 +437,13 @@ export type ExchangeUncheckedUpdateInput = {
   status?: Prisma.EnumExchangeStatusFieldUpdateOperationsInput | $Enums.ExchangeStatus
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   processedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replacementSaleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  payoutReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.ExchangeItemUncheckedUpdateManyWithoutExchangeNestedInput
 }
@@ -292,6 +454,13 @@ export type ExchangeCreateManyInput = {
   status?: $Enums.ExchangeStatus
   reason?: string | null
   processedById?: string | null
+  replacementSaleId?: string | null
+  returnRefundId?: string | null
+  returnAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: $Enums.PaymentMethod | null
+  payoutReference?: string | null
   createdAt?: Date | string
 }
 
@@ -299,6 +468,11 @@ export type ExchangeUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumExchangeStatusFieldUpdateOperationsInput | $Enums.ExchangeStatus
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  payoutReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -308,6 +482,13 @@ export type ExchangeUncheckedUpdateManyInput = {
   status?: Prisma.EnumExchangeStatusFieldUpdateOperationsInput | $Enums.ExchangeStatus
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   processedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replacementSaleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  payoutReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -317,7 +498,20 @@ export type ExchangeCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   processedById?: Prisma.SortOrder
+  replacementSaleId?: Prisma.SortOrder
+  returnRefundId?: Prisma.SortOrder
+  returnAmount?: Prisma.SortOrder
+  dueOffsetAmount?: Prisma.SortOrder
+  payoutAmount?: Prisma.SortOrder
+  payoutMethod?: Prisma.SortOrder
+  payoutReference?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type ExchangeAvgOrderByAggregateInput = {
+  returnAmount?: Prisma.SortOrder
+  dueOffsetAmount?: Prisma.SortOrder
+  payoutAmount?: Prisma.SortOrder
 }
 
 export type ExchangeMaxOrderByAggregateInput = {
@@ -326,6 +520,13 @@ export type ExchangeMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   processedById?: Prisma.SortOrder
+  replacementSaleId?: Prisma.SortOrder
+  returnRefundId?: Prisma.SortOrder
+  returnAmount?: Prisma.SortOrder
+  dueOffsetAmount?: Prisma.SortOrder
+  payoutAmount?: Prisma.SortOrder
+  payoutMethod?: Prisma.SortOrder
+  payoutReference?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -335,12 +536,30 @@ export type ExchangeMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   processedById?: Prisma.SortOrder
+  replacementSaleId?: Prisma.SortOrder
+  returnRefundId?: Prisma.SortOrder
+  returnAmount?: Prisma.SortOrder
+  dueOffsetAmount?: Prisma.SortOrder
+  payoutAmount?: Prisma.SortOrder
+  payoutMethod?: Prisma.SortOrder
+  payoutReference?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type ExchangeSumOrderByAggregateInput = {
+  returnAmount?: Prisma.SortOrder
+  dueOffsetAmount?: Prisma.SortOrder
+  payoutAmount?: Prisma.SortOrder
 }
 
 export type ExchangeScalarRelationFilter = {
   is?: Prisma.ExchangeWhereInput
   isNot?: Prisma.ExchangeWhereInput
+}
+
+export type ExchangeNullableScalarRelationFilter = {
+  is?: Prisma.ExchangeWhereInput | null
+  isNot?: Prisma.ExchangeWhereInput | null
 }
 
 export type ExchangeListRelationFilter = {
@@ -357,6 +576,10 @@ export type EnumExchangeStatusFieldUpdateOperationsInput = {
   set?: $Enums.ExchangeStatus
 }
 
+export type NullableEnumPaymentMethodFieldUpdateOperationsInput = {
+  set?: $Enums.PaymentMethod | null
+}
+
 export type ExchangeCreateNestedOneWithoutItemsInput = {
   create?: Prisma.XOR<Prisma.ExchangeCreateWithoutItemsInput, Prisma.ExchangeUncheckedCreateWithoutItemsInput>
   connectOrCreate?: Prisma.ExchangeCreateOrConnectWithoutItemsInput
@@ -371,6 +594,38 @@ export type ExchangeUpdateOneRequiredWithoutItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ExchangeUpdateToOneWithWhereWithoutItemsInput, Prisma.ExchangeUpdateWithoutItemsInput>, Prisma.ExchangeUncheckedUpdateWithoutItemsInput>
 }
 
+export type ExchangeCreateNestedOneWithoutReturnRefundInput = {
+  create?: Prisma.XOR<Prisma.ExchangeCreateWithoutReturnRefundInput, Prisma.ExchangeUncheckedCreateWithoutReturnRefundInput>
+  connectOrCreate?: Prisma.ExchangeCreateOrConnectWithoutReturnRefundInput
+  connect?: Prisma.ExchangeWhereUniqueInput
+}
+
+export type ExchangeUncheckedCreateNestedOneWithoutReturnRefundInput = {
+  create?: Prisma.XOR<Prisma.ExchangeCreateWithoutReturnRefundInput, Prisma.ExchangeUncheckedCreateWithoutReturnRefundInput>
+  connectOrCreate?: Prisma.ExchangeCreateOrConnectWithoutReturnRefundInput
+  connect?: Prisma.ExchangeWhereUniqueInput
+}
+
+export type ExchangeUpdateOneWithoutReturnRefundNestedInput = {
+  create?: Prisma.XOR<Prisma.ExchangeCreateWithoutReturnRefundInput, Prisma.ExchangeUncheckedCreateWithoutReturnRefundInput>
+  connectOrCreate?: Prisma.ExchangeCreateOrConnectWithoutReturnRefundInput
+  upsert?: Prisma.ExchangeUpsertWithoutReturnRefundInput
+  disconnect?: Prisma.ExchangeWhereInput | boolean
+  delete?: Prisma.ExchangeWhereInput | boolean
+  connect?: Prisma.ExchangeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ExchangeUpdateToOneWithWhereWithoutReturnRefundInput, Prisma.ExchangeUpdateWithoutReturnRefundInput>, Prisma.ExchangeUncheckedUpdateWithoutReturnRefundInput>
+}
+
+export type ExchangeUncheckedUpdateOneWithoutReturnRefundNestedInput = {
+  create?: Prisma.XOR<Prisma.ExchangeCreateWithoutReturnRefundInput, Prisma.ExchangeUncheckedCreateWithoutReturnRefundInput>
+  connectOrCreate?: Prisma.ExchangeCreateOrConnectWithoutReturnRefundInput
+  upsert?: Prisma.ExchangeUpsertWithoutReturnRefundInput
+  disconnect?: Prisma.ExchangeWhereInput | boolean
+  delete?: Prisma.ExchangeWhereInput | boolean
+  connect?: Prisma.ExchangeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ExchangeUpdateToOneWithWhereWithoutReturnRefundInput, Prisma.ExchangeUpdateWithoutReturnRefundInput>, Prisma.ExchangeUncheckedUpdateWithoutReturnRefundInput>
+}
+
 export type ExchangeCreateNestedManyWithoutSaleInput = {
   create?: Prisma.XOR<Prisma.ExchangeCreateWithoutSaleInput, Prisma.ExchangeUncheckedCreateWithoutSaleInput> | Prisma.ExchangeCreateWithoutSaleInput[] | Prisma.ExchangeUncheckedCreateWithoutSaleInput[]
   connectOrCreate?: Prisma.ExchangeCreateOrConnectWithoutSaleInput | Prisma.ExchangeCreateOrConnectWithoutSaleInput[]
@@ -378,11 +633,23 @@ export type ExchangeCreateNestedManyWithoutSaleInput = {
   connect?: Prisma.ExchangeWhereUniqueInput | Prisma.ExchangeWhereUniqueInput[]
 }
 
+export type ExchangeCreateNestedOneWithoutReplacementSaleInput = {
+  create?: Prisma.XOR<Prisma.ExchangeCreateWithoutReplacementSaleInput, Prisma.ExchangeUncheckedCreateWithoutReplacementSaleInput>
+  connectOrCreate?: Prisma.ExchangeCreateOrConnectWithoutReplacementSaleInput
+  connect?: Prisma.ExchangeWhereUniqueInput
+}
+
 export type ExchangeUncheckedCreateNestedManyWithoutSaleInput = {
   create?: Prisma.XOR<Prisma.ExchangeCreateWithoutSaleInput, Prisma.ExchangeUncheckedCreateWithoutSaleInput> | Prisma.ExchangeCreateWithoutSaleInput[] | Prisma.ExchangeUncheckedCreateWithoutSaleInput[]
   connectOrCreate?: Prisma.ExchangeCreateOrConnectWithoutSaleInput | Prisma.ExchangeCreateOrConnectWithoutSaleInput[]
   createMany?: Prisma.ExchangeCreateManySaleInputEnvelope
   connect?: Prisma.ExchangeWhereUniqueInput | Prisma.ExchangeWhereUniqueInput[]
+}
+
+export type ExchangeUncheckedCreateNestedOneWithoutReplacementSaleInput = {
+  create?: Prisma.XOR<Prisma.ExchangeCreateWithoutReplacementSaleInput, Prisma.ExchangeUncheckedCreateWithoutReplacementSaleInput>
+  connectOrCreate?: Prisma.ExchangeCreateOrConnectWithoutReplacementSaleInput
+  connect?: Prisma.ExchangeWhereUniqueInput
 }
 
 export type ExchangeUpdateManyWithoutSaleNestedInput = {
@@ -399,6 +666,16 @@ export type ExchangeUpdateManyWithoutSaleNestedInput = {
   deleteMany?: Prisma.ExchangeScalarWhereInput | Prisma.ExchangeScalarWhereInput[]
 }
 
+export type ExchangeUpdateOneWithoutReplacementSaleNestedInput = {
+  create?: Prisma.XOR<Prisma.ExchangeCreateWithoutReplacementSaleInput, Prisma.ExchangeUncheckedCreateWithoutReplacementSaleInput>
+  connectOrCreate?: Prisma.ExchangeCreateOrConnectWithoutReplacementSaleInput
+  upsert?: Prisma.ExchangeUpsertWithoutReplacementSaleInput
+  disconnect?: Prisma.ExchangeWhereInput | boolean
+  delete?: Prisma.ExchangeWhereInput | boolean
+  connect?: Prisma.ExchangeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ExchangeUpdateToOneWithWhereWithoutReplacementSaleInput, Prisma.ExchangeUpdateWithoutReplacementSaleInput>, Prisma.ExchangeUncheckedUpdateWithoutReplacementSaleInput>
+}
+
 export type ExchangeUncheckedUpdateManyWithoutSaleNestedInput = {
   create?: Prisma.XOR<Prisma.ExchangeCreateWithoutSaleInput, Prisma.ExchangeUncheckedCreateWithoutSaleInput> | Prisma.ExchangeCreateWithoutSaleInput[] | Prisma.ExchangeUncheckedCreateWithoutSaleInput[]
   connectOrCreate?: Prisma.ExchangeCreateOrConnectWithoutSaleInput | Prisma.ExchangeCreateOrConnectWithoutSaleInput[]
@@ -411,6 +688,16 @@ export type ExchangeUncheckedUpdateManyWithoutSaleNestedInput = {
   update?: Prisma.ExchangeUpdateWithWhereUniqueWithoutSaleInput | Prisma.ExchangeUpdateWithWhereUniqueWithoutSaleInput[]
   updateMany?: Prisma.ExchangeUpdateManyWithWhereWithoutSaleInput | Prisma.ExchangeUpdateManyWithWhereWithoutSaleInput[]
   deleteMany?: Prisma.ExchangeScalarWhereInput | Prisma.ExchangeScalarWhereInput[]
+}
+
+export type ExchangeUncheckedUpdateOneWithoutReplacementSaleNestedInput = {
+  create?: Prisma.XOR<Prisma.ExchangeCreateWithoutReplacementSaleInput, Prisma.ExchangeUncheckedCreateWithoutReplacementSaleInput>
+  connectOrCreate?: Prisma.ExchangeCreateOrConnectWithoutReplacementSaleInput
+  upsert?: Prisma.ExchangeUpsertWithoutReplacementSaleInput
+  disconnect?: Prisma.ExchangeWhereInput | boolean
+  delete?: Prisma.ExchangeWhereInput | boolean
+  connect?: Prisma.ExchangeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ExchangeUpdateToOneWithWhereWithoutReplacementSaleInput, Prisma.ExchangeUpdateWithoutReplacementSaleInput>, Prisma.ExchangeUncheckedUpdateWithoutReplacementSaleInput>
 }
 
 export type ExchangeCreateNestedManyWithoutProcessedByInput = {
@@ -459,9 +746,16 @@ export type ExchangeCreateWithoutItemsInput = {
   id?: string
   status?: $Enums.ExchangeStatus
   reason?: string | null
+  returnAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: $Enums.PaymentMethod | null
+  payoutReference?: string | null
   createdAt?: Date | string
   sale: Prisma.SaleCreateNestedOneWithoutExchangesInput
   processedBy?: Prisma.UserCreateNestedOneWithoutExchangesProcessedInput
+  replacementSale?: Prisma.SaleCreateNestedOneWithoutReplacementForExchangeInput
+  returnRefund?: Prisma.RefundCreateNestedOneWithoutExchangeReturnInput
 }
 
 export type ExchangeUncheckedCreateWithoutItemsInput = {
@@ -470,6 +764,13 @@ export type ExchangeUncheckedCreateWithoutItemsInput = {
   status?: $Enums.ExchangeStatus
   reason?: string | null
   processedById?: string | null
+  replacementSaleId?: string | null
+  returnRefundId?: string | null
+  returnAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: $Enums.PaymentMethod | null
+  payoutReference?: string | null
   createdAt?: Date | string
 }
 
@@ -493,9 +794,16 @@ export type ExchangeUpdateWithoutItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumExchangeStatusFieldUpdateOperationsInput | $Enums.ExchangeStatus
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  payoutReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sale?: Prisma.SaleUpdateOneRequiredWithoutExchangesNestedInput
   processedBy?: Prisma.UserUpdateOneWithoutExchangesProcessedNestedInput
+  replacementSale?: Prisma.SaleUpdateOneWithoutReplacementForExchangeNestedInput
+  returnRefund?: Prisma.RefundUpdateOneWithoutExchangeReturnNestedInput
 }
 
 export type ExchangeUncheckedUpdateWithoutItemsInput = {
@@ -504,15 +812,109 @@ export type ExchangeUncheckedUpdateWithoutItemsInput = {
   status?: Prisma.EnumExchangeStatusFieldUpdateOperationsInput | $Enums.ExchangeStatus
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   processedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replacementSaleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  payoutReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ExchangeCreateWithoutReturnRefundInput = {
+  id?: string
+  status?: $Enums.ExchangeStatus
+  reason?: string | null
+  returnAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: $Enums.PaymentMethod | null
+  payoutReference?: string | null
+  createdAt?: Date | string
+  sale: Prisma.SaleCreateNestedOneWithoutExchangesInput
+  processedBy?: Prisma.UserCreateNestedOneWithoutExchangesProcessedInput
+  replacementSale?: Prisma.SaleCreateNestedOneWithoutReplacementForExchangeInput
+  items?: Prisma.ExchangeItemCreateNestedManyWithoutExchangeInput
+}
+
+export type ExchangeUncheckedCreateWithoutReturnRefundInput = {
+  id?: string
+  saleId: string
+  status?: $Enums.ExchangeStatus
+  reason?: string | null
+  processedById?: string | null
+  replacementSaleId?: string | null
+  returnAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: $Enums.PaymentMethod | null
+  payoutReference?: string | null
+  createdAt?: Date | string
+  items?: Prisma.ExchangeItemUncheckedCreateNestedManyWithoutExchangeInput
+}
+
+export type ExchangeCreateOrConnectWithoutReturnRefundInput = {
+  where: Prisma.ExchangeWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExchangeCreateWithoutReturnRefundInput, Prisma.ExchangeUncheckedCreateWithoutReturnRefundInput>
+}
+
+export type ExchangeUpsertWithoutReturnRefundInput = {
+  update: Prisma.XOR<Prisma.ExchangeUpdateWithoutReturnRefundInput, Prisma.ExchangeUncheckedUpdateWithoutReturnRefundInput>
+  create: Prisma.XOR<Prisma.ExchangeCreateWithoutReturnRefundInput, Prisma.ExchangeUncheckedCreateWithoutReturnRefundInput>
+  where?: Prisma.ExchangeWhereInput
+}
+
+export type ExchangeUpdateToOneWithWhereWithoutReturnRefundInput = {
+  where?: Prisma.ExchangeWhereInput
+  data: Prisma.XOR<Prisma.ExchangeUpdateWithoutReturnRefundInput, Prisma.ExchangeUncheckedUpdateWithoutReturnRefundInput>
+}
+
+export type ExchangeUpdateWithoutReturnRefundInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumExchangeStatusFieldUpdateOperationsInput | $Enums.ExchangeStatus
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  payoutReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sale?: Prisma.SaleUpdateOneRequiredWithoutExchangesNestedInput
+  processedBy?: Prisma.UserUpdateOneWithoutExchangesProcessedNestedInput
+  replacementSale?: Prisma.SaleUpdateOneWithoutReplacementForExchangeNestedInput
+  items?: Prisma.ExchangeItemUpdateManyWithoutExchangeNestedInput
+}
+
+export type ExchangeUncheckedUpdateWithoutReturnRefundInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  saleId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumExchangeStatusFieldUpdateOperationsInput | $Enums.ExchangeStatus
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replacementSaleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  payoutReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.ExchangeItemUncheckedUpdateManyWithoutExchangeNestedInput
 }
 
 export type ExchangeCreateWithoutSaleInput = {
   id?: string
   status?: $Enums.ExchangeStatus
   reason?: string | null
+  returnAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: $Enums.PaymentMethod | null
+  payoutReference?: string | null
   createdAt?: Date | string
   processedBy?: Prisma.UserCreateNestedOneWithoutExchangesProcessedInput
+  replacementSale?: Prisma.SaleCreateNestedOneWithoutReplacementForExchangeInput
+  returnRefund?: Prisma.RefundCreateNestedOneWithoutExchangeReturnInput
   items?: Prisma.ExchangeItemCreateNestedManyWithoutExchangeInput
 }
 
@@ -521,6 +923,13 @@ export type ExchangeUncheckedCreateWithoutSaleInput = {
   status?: $Enums.ExchangeStatus
   reason?: string | null
   processedById?: string | null
+  replacementSaleId?: string | null
+  returnRefundId?: string | null
+  returnAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: $Enums.PaymentMethod | null
+  payoutReference?: string | null
   createdAt?: Date | string
   items?: Prisma.ExchangeItemUncheckedCreateNestedManyWithoutExchangeInput
 }
@@ -533,6 +942,43 @@ export type ExchangeCreateOrConnectWithoutSaleInput = {
 export type ExchangeCreateManySaleInputEnvelope = {
   data: Prisma.ExchangeCreateManySaleInput | Prisma.ExchangeCreateManySaleInput[]
   skipDuplicates?: boolean
+}
+
+export type ExchangeCreateWithoutReplacementSaleInput = {
+  id?: string
+  status?: $Enums.ExchangeStatus
+  reason?: string | null
+  returnAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: $Enums.PaymentMethod | null
+  payoutReference?: string | null
+  createdAt?: Date | string
+  sale: Prisma.SaleCreateNestedOneWithoutExchangesInput
+  processedBy?: Prisma.UserCreateNestedOneWithoutExchangesProcessedInput
+  returnRefund?: Prisma.RefundCreateNestedOneWithoutExchangeReturnInput
+  items?: Prisma.ExchangeItemCreateNestedManyWithoutExchangeInput
+}
+
+export type ExchangeUncheckedCreateWithoutReplacementSaleInput = {
+  id?: string
+  saleId: string
+  status?: $Enums.ExchangeStatus
+  reason?: string | null
+  processedById?: string | null
+  returnRefundId?: string | null
+  returnAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: $Enums.PaymentMethod | null
+  payoutReference?: string | null
+  createdAt?: Date | string
+  items?: Prisma.ExchangeItemUncheckedCreateNestedManyWithoutExchangeInput
+}
+
+export type ExchangeCreateOrConnectWithoutReplacementSaleInput = {
+  where: Prisma.ExchangeWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExchangeCreateWithoutReplacementSaleInput, Prisma.ExchangeUncheckedCreateWithoutReplacementSaleInput>
 }
 
 export type ExchangeUpsertWithWhereUniqueWithoutSaleInput = {
@@ -560,15 +1006,72 @@ export type ExchangeScalarWhereInput = {
   status?: Prisma.EnumExchangeStatusFilter<"Exchange"> | $Enums.ExchangeStatus
   reason?: Prisma.StringNullableFilter<"Exchange"> | string | null
   processedById?: Prisma.StringNullableFilter<"Exchange"> | string | null
+  replacementSaleId?: Prisma.StringNullableFilter<"Exchange"> | string | null
+  returnRefundId?: Prisma.StringNullableFilter<"Exchange"> | string | null
+  returnAmount?: Prisma.DecimalFilter<"Exchange"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: Prisma.DecimalFilter<"Exchange"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: Prisma.DecimalFilter<"Exchange"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: Prisma.EnumPaymentMethodNullableFilter<"Exchange"> | $Enums.PaymentMethod | null
+  payoutReference?: Prisma.StringNullableFilter<"Exchange"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Exchange"> | Date | string
+}
+
+export type ExchangeUpsertWithoutReplacementSaleInput = {
+  update: Prisma.XOR<Prisma.ExchangeUpdateWithoutReplacementSaleInput, Prisma.ExchangeUncheckedUpdateWithoutReplacementSaleInput>
+  create: Prisma.XOR<Prisma.ExchangeCreateWithoutReplacementSaleInput, Prisma.ExchangeUncheckedCreateWithoutReplacementSaleInput>
+  where?: Prisma.ExchangeWhereInput
+}
+
+export type ExchangeUpdateToOneWithWhereWithoutReplacementSaleInput = {
+  where?: Prisma.ExchangeWhereInput
+  data: Prisma.XOR<Prisma.ExchangeUpdateWithoutReplacementSaleInput, Prisma.ExchangeUncheckedUpdateWithoutReplacementSaleInput>
+}
+
+export type ExchangeUpdateWithoutReplacementSaleInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumExchangeStatusFieldUpdateOperationsInput | $Enums.ExchangeStatus
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  payoutReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sale?: Prisma.SaleUpdateOneRequiredWithoutExchangesNestedInput
+  processedBy?: Prisma.UserUpdateOneWithoutExchangesProcessedNestedInput
+  returnRefund?: Prisma.RefundUpdateOneWithoutExchangeReturnNestedInput
+  items?: Prisma.ExchangeItemUpdateManyWithoutExchangeNestedInput
+}
+
+export type ExchangeUncheckedUpdateWithoutReplacementSaleInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  saleId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumExchangeStatusFieldUpdateOperationsInput | $Enums.ExchangeStatus
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  payoutReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.ExchangeItemUncheckedUpdateManyWithoutExchangeNestedInput
 }
 
 export type ExchangeCreateWithoutProcessedByInput = {
   id?: string
   status?: $Enums.ExchangeStatus
   reason?: string | null
+  returnAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: $Enums.PaymentMethod | null
+  payoutReference?: string | null
   createdAt?: Date | string
   sale: Prisma.SaleCreateNestedOneWithoutExchangesInput
+  replacementSale?: Prisma.SaleCreateNestedOneWithoutReplacementForExchangeInput
+  returnRefund?: Prisma.RefundCreateNestedOneWithoutExchangeReturnInput
   items?: Prisma.ExchangeItemCreateNestedManyWithoutExchangeInput
 }
 
@@ -577,6 +1080,13 @@ export type ExchangeUncheckedCreateWithoutProcessedByInput = {
   saleId: string
   status?: $Enums.ExchangeStatus
   reason?: string | null
+  replacementSaleId?: string | null
+  returnRefundId?: string | null
+  returnAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: $Enums.PaymentMethod | null
+  payoutReference?: string | null
   createdAt?: Date | string
   items?: Prisma.ExchangeItemUncheckedCreateNestedManyWithoutExchangeInput
 }
@@ -612,6 +1122,13 @@ export type ExchangeCreateManySaleInput = {
   status?: $Enums.ExchangeStatus
   reason?: string | null
   processedById?: string | null
+  replacementSaleId?: string | null
+  returnRefundId?: string | null
+  returnAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: $Enums.PaymentMethod | null
+  payoutReference?: string | null
   createdAt?: Date | string
 }
 
@@ -619,8 +1136,15 @@ export type ExchangeUpdateWithoutSaleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumExchangeStatusFieldUpdateOperationsInput | $Enums.ExchangeStatus
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  payoutReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processedBy?: Prisma.UserUpdateOneWithoutExchangesProcessedNestedInput
+  replacementSale?: Prisma.SaleUpdateOneWithoutReplacementForExchangeNestedInput
+  returnRefund?: Prisma.RefundUpdateOneWithoutExchangeReturnNestedInput
   items?: Prisma.ExchangeItemUpdateManyWithoutExchangeNestedInput
 }
 
@@ -629,6 +1153,13 @@ export type ExchangeUncheckedUpdateWithoutSaleInput = {
   status?: Prisma.EnumExchangeStatusFieldUpdateOperationsInput | $Enums.ExchangeStatus
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   processedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replacementSaleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  payoutReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.ExchangeItemUncheckedUpdateManyWithoutExchangeNestedInput
 }
@@ -638,6 +1169,13 @@ export type ExchangeUncheckedUpdateManyWithoutSaleInput = {
   status?: Prisma.EnumExchangeStatusFieldUpdateOperationsInput | $Enums.ExchangeStatus
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   processedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replacementSaleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  payoutReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -646,6 +1184,13 @@ export type ExchangeCreateManyProcessedByInput = {
   saleId: string
   status?: $Enums.ExchangeStatus
   reason?: string | null
+  replacementSaleId?: string | null
+  returnRefundId?: string | null
+  returnAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: $Enums.PaymentMethod | null
+  payoutReference?: string | null
   createdAt?: Date | string
 }
 
@@ -653,8 +1198,15 @@ export type ExchangeUpdateWithoutProcessedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumExchangeStatusFieldUpdateOperationsInput | $Enums.ExchangeStatus
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  payoutReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sale?: Prisma.SaleUpdateOneRequiredWithoutExchangesNestedInput
+  replacementSale?: Prisma.SaleUpdateOneWithoutReplacementForExchangeNestedInput
+  returnRefund?: Prisma.RefundUpdateOneWithoutExchangeReturnNestedInput
   items?: Prisma.ExchangeItemUpdateManyWithoutExchangeNestedInput
 }
 
@@ -663,6 +1215,13 @@ export type ExchangeUncheckedUpdateWithoutProcessedByInput = {
   saleId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumExchangeStatusFieldUpdateOperationsInput | $Enums.ExchangeStatus
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replacementSaleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  payoutReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.ExchangeItemUncheckedUpdateManyWithoutExchangeNestedInput
 }
@@ -672,6 +1231,13 @@ export type ExchangeUncheckedUpdateManyWithoutProcessedByInput = {
   saleId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumExchangeStatusFieldUpdateOperationsInput | $Enums.ExchangeStatus
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replacementSaleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueOffsetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payoutMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  payoutReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -712,9 +1278,18 @@ export type ExchangeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   status?: boolean
   reason?: boolean
   processedById?: boolean
+  replacementSaleId?: boolean
+  returnRefundId?: boolean
+  returnAmount?: boolean
+  dueOffsetAmount?: boolean
+  payoutAmount?: boolean
+  payoutMethod?: boolean
+  payoutReference?: boolean
   createdAt?: boolean
   sale?: boolean | Prisma.SaleDefaultArgs<ExtArgs>
   processedBy?: boolean | Prisma.Exchange$processedByArgs<ExtArgs>
+  replacementSale?: boolean | Prisma.Exchange$replacementSaleArgs<ExtArgs>
+  returnRefund?: boolean | Prisma.Exchange$returnRefundArgs<ExtArgs>
   items?: boolean | Prisma.Exchange$itemsArgs<ExtArgs>
   _count?: boolean | Prisma.ExchangeCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["exchange"]>
@@ -725,9 +1300,18 @@ export type ExchangeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   status?: boolean
   reason?: boolean
   processedById?: boolean
+  replacementSaleId?: boolean
+  returnRefundId?: boolean
+  returnAmount?: boolean
+  dueOffsetAmount?: boolean
+  payoutAmount?: boolean
+  payoutMethod?: boolean
+  payoutReference?: boolean
   createdAt?: boolean
   sale?: boolean | Prisma.SaleDefaultArgs<ExtArgs>
   processedBy?: boolean | Prisma.Exchange$processedByArgs<ExtArgs>
+  replacementSale?: boolean | Prisma.Exchange$replacementSaleArgs<ExtArgs>
+  returnRefund?: boolean | Prisma.Exchange$returnRefundArgs<ExtArgs>
 }, ExtArgs["result"]["exchange"]>
 
 export type ExchangeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -736,9 +1320,18 @@ export type ExchangeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   status?: boolean
   reason?: boolean
   processedById?: boolean
+  replacementSaleId?: boolean
+  returnRefundId?: boolean
+  returnAmount?: boolean
+  dueOffsetAmount?: boolean
+  payoutAmount?: boolean
+  payoutMethod?: boolean
+  payoutReference?: boolean
   createdAt?: boolean
   sale?: boolean | Prisma.SaleDefaultArgs<ExtArgs>
   processedBy?: boolean | Prisma.Exchange$processedByArgs<ExtArgs>
+  replacementSale?: boolean | Prisma.Exchange$replacementSaleArgs<ExtArgs>
+  returnRefund?: boolean | Prisma.Exchange$returnRefundArgs<ExtArgs>
 }, ExtArgs["result"]["exchange"]>
 
 export type ExchangeSelectScalar = {
@@ -747,23 +1340,36 @@ export type ExchangeSelectScalar = {
   status?: boolean
   reason?: boolean
   processedById?: boolean
+  replacementSaleId?: boolean
+  returnRefundId?: boolean
+  returnAmount?: boolean
+  dueOffsetAmount?: boolean
+  payoutAmount?: boolean
+  payoutMethod?: boolean
+  payoutReference?: boolean
   createdAt?: boolean
 }
 
-export type ExchangeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "saleId" | "status" | "reason" | "processedById" | "createdAt", ExtArgs["result"]["exchange"]>
+export type ExchangeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "saleId" | "status" | "reason" | "processedById" | "replacementSaleId" | "returnRefundId" | "returnAmount" | "dueOffsetAmount" | "payoutAmount" | "payoutMethod" | "payoutReference" | "createdAt", ExtArgs["result"]["exchange"]>
 export type ExchangeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sale?: boolean | Prisma.SaleDefaultArgs<ExtArgs>
   processedBy?: boolean | Prisma.Exchange$processedByArgs<ExtArgs>
+  replacementSale?: boolean | Prisma.Exchange$replacementSaleArgs<ExtArgs>
+  returnRefund?: boolean | Prisma.Exchange$returnRefundArgs<ExtArgs>
   items?: boolean | Prisma.Exchange$itemsArgs<ExtArgs>
   _count?: boolean | Prisma.ExchangeCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ExchangeIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sale?: boolean | Prisma.SaleDefaultArgs<ExtArgs>
   processedBy?: boolean | Prisma.Exchange$processedByArgs<ExtArgs>
+  replacementSale?: boolean | Prisma.Exchange$replacementSaleArgs<ExtArgs>
+  returnRefund?: boolean | Prisma.Exchange$returnRefundArgs<ExtArgs>
 }
 export type ExchangeIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sale?: boolean | Prisma.SaleDefaultArgs<ExtArgs>
   processedBy?: boolean | Prisma.Exchange$processedByArgs<ExtArgs>
+  replacementSale?: boolean | Prisma.Exchange$replacementSaleArgs<ExtArgs>
+  returnRefund?: boolean | Prisma.Exchange$returnRefundArgs<ExtArgs>
 }
 
 export type $ExchangePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -771,6 +1377,8 @@ export type $ExchangePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   objects: {
     sale: Prisma.$SalePayload<ExtArgs>
     processedBy: Prisma.$UserPayload<ExtArgs> | null
+    replacementSale: Prisma.$SalePayload<ExtArgs> | null
+    returnRefund: Prisma.$RefundPayload<ExtArgs> | null
     items: Prisma.$ExchangeItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -779,6 +1387,13 @@ export type $ExchangePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     status: $Enums.ExchangeStatus
     reason: string | null
     processedById: string | null
+    replacementSaleId: string | null
+    returnRefundId: string | null
+    returnAmount: runtime.Decimal
+    dueOffsetAmount: runtime.Decimal
+    payoutAmount: runtime.Decimal
+    payoutMethod: $Enums.PaymentMethod | null
+    payoutReference: string | null
     createdAt: Date
   }, ExtArgs["result"]["exchange"]>
   composites: {}
@@ -1176,6 +1791,8 @@ export interface Prisma__ExchangeClient<T, Null = never, ExtArgs extends runtime
   readonly [Symbol.toStringTag]: "PrismaPromise"
   sale<T extends Prisma.SaleDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SaleDefaultArgs<ExtArgs>>): Prisma.Prisma__SaleClient<runtime.Types.Result.GetResult<Prisma.$SalePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   processedBy<T extends Prisma.Exchange$processedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Exchange$processedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  replacementSale<T extends Prisma.Exchange$replacementSaleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Exchange$replacementSaleArgs<ExtArgs>>): Prisma.Prisma__SaleClient<runtime.Types.Result.GetResult<Prisma.$SalePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  returnRefund<T extends Prisma.Exchange$returnRefundArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Exchange$returnRefundArgs<ExtArgs>>): Prisma.Prisma__RefundClient<runtime.Types.Result.GetResult<Prisma.$RefundPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   items<T extends Prisma.Exchange$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Exchange$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExchangeItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1211,6 +1828,13 @@ export interface ExchangeFieldRefs {
   readonly status: Prisma.FieldRef<"Exchange", 'ExchangeStatus'>
   readonly reason: Prisma.FieldRef<"Exchange", 'String'>
   readonly processedById: Prisma.FieldRef<"Exchange", 'String'>
+  readonly replacementSaleId: Prisma.FieldRef<"Exchange", 'String'>
+  readonly returnRefundId: Prisma.FieldRef<"Exchange", 'String'>
+  readonly returnAmount: Prisma.FieldRef<"Exchange", 'Decimal'>
+  readonly dueOffsetAmount: Prisma.FieldRef<"Exchange", 'Decimal'>
+  readonly payoutAmount: Prisma.FieldRef<"Exchange", 'Decimal'>
+  readonly payoutMethod: Prisma.FieldRef<"Exchange", 'PaymentMethod'>
+  readonly payoutReference: Prisma.FieldRef<"Exchange", 'String'>
   readonly createdAt: Prisma.FieldRef<"Exchange", 'DateTime'>
 }
     
@@ -1629,6 +2253,44 @@ export type Exchange$processedByArgs<ExtArgs extends runtime.Types.Extensions.In
    */
   include?: Prisma.UserInclude<ExtArgs> | null
   where?: Prisma.UserWhereInput
+}
+
+/**
+ * Exchange.replacementSale
+ */
+export type Exchange$replacementSaleArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Sale
+   */
+  select?: Prisma.SaleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Sale
+   */
+  omit?: Prisma.SaleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SaleInclude<ExtArgs> | null
+  where?: Prisma.SaleWhereInput
+}
+
+/**
+ * Exchange.returnRefund
+ */
+export type Exchange$returnRefundArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Refund
+   */
+  select?: Prisma.RefundSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Refund
+   */
+  omit?: Prisma.RefundOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RefundInclude<ExtArgs> | null
+  where?: Prisma.RefundWhereInput
 }
 
 /**

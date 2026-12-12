@@ -415,6 +415,7 @@ export type SaleWhereInput = {
   payments?: Prisma.PaymentListRelationFilter
   refunds?: Prisma.RefundListRelationFilter
   exchanges?: Prisma.ExchangeListRelationFilter
+  replacementForExchange?: Prisma.XOR<Prisma.ExchangeNullableScalarRelationFilter, Prisma.ExchangeWhereInput> | null
   coupon?: Prisma.XOR<Prisma.CouponNullableScalarRelationFilter, Prisma.CouponWhereInput> | null
   couponUsage?: Prisma.XOR<Prisma.CouponUsageNullableScalarRelationFilter, Prisma.CouponUsageWhereInput> | null
   campaign?: Prisma.XOR<Prisma.CampaignNullableScalarRelationFilter, Prisma.CampaignWhereInput> | null
@@ -454,6 +455,7 @@ export type SaleOrderByWithRelationInput = {
   payments?: Prisma.PaymentOrderByRelationAggregateInput
   refunds?: Prisma.RefundOrderByRelationAggregateInput
   exchanges?: Prisma.ExchangeOrderByRelationAggregateInput
+  replacementForExchange?: Prisma.ExchangeOrderByWithRelationInput
   coupon?: Prisma.CouponOrderByWithRelationInput
   couponUsage?: Prisma.CouponUsageOrderByWithRelationInput
   campaign?: Prisma.CampaignOrderByWithRelationInput
@@ -496,6 +498,7 @@ export type SaleWhereUniqueInput = Prisma.AtLeast<{
   payments?: Prisma.PaymentListRelationFilter
   refunds?: Prisma.RefundListRelationFilter
   exchanges?: Prisma.ExchangeListRelationFilter
+  replacementForExchange?: Prisma.XOR<Prisma.ExchangeNullableScalarRelationFilter, Prisma.ExchangeWhereInput> | null
   coupon?: Prisma.XOR<Prisma.CouponNullableScalarRelationFilter, Prisma.CouponWhereInput> | null
   couponUsage?: Prisma.XOR<Prisma.CouponUsageNullableScalarRelationFilter, Prisma.CouponUsageWhereInput> | null
   campaign?: Prisma.XOR<Prisma.CampaignNullableScalarRelationFilter, Prisma.CampaignWhereInput> | null
@@ -597,6 +600,7 @@ export type SaleCreateInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutSaleInput
   refunds?: Prisma.RefundCreateNestedManyWithoutSaleInput
   exchanges?: Prisma.ExchangeCreateNestedManyWithoutSaleInput
+  replacementForExchange?: Prisma.ExchangeCreateNestedOneWithoutReplacementSaleInput
   coupon?: Prisma.CouponCreateNestedOneWithoutSalesInput
   couponUsage?: Prisma.CouponUsageCreateNestedOneWithoutSaleInput
   campaign?: Prisma.CampaignCreateNestedOneWithoutSalesInput
@@ -634,6 +638,7 @@ export type SaleUncheckedCreateInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutSaleInput
   refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutSaleInput
   exchanges?: Prisma.ExchangeUncheckedCreateNestedManyWithoutSaleInput
+  replacementForExchange?: Prisma.ExchangeUncheckedCreateNestedOneWithoutReplacementSaleInput
   couponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutSaleInput
 }
 
@@ -667,6 +672,7 @@ export type SaleUpdateInput = {
   payments?: Prisma.PaymentUpdateManyWithoutSaleNestedInput
   refunds?: Prisma.RefundUpdateManyWithoutSaleNestedInput
   exchanges?: Prisma.ExchangeUpdateManyWithoutSaleNestedInput
+  replacementForExchange?: Prisma.ExchangeUpdateOneWithoutReplacementSaleNestedInput
   coupon?: Prisma.CouponUpdateOneWithoutSalesNestedInput
   couponUsage?: Prisma.CouponUsageUpdateOneWithoutSaleNestedInput
   campaign?: Prisma.CampaignUpdateOneWithoutSalesNestedInput
@@ -704,6 +710,7 @@ export type SaleUncheckedUpdateInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutSaleNestedInput
   refunds?: Prisma.RefundUncheckedUpdateManyWithoutSaleNestedInput
   exchanges?: Prisma.ExchangeUncheckedUpdateManyWithoutSaleNestedInput
+  replacementForExchange?: Prisma.ExchangeUncheckedUpdateOneWithoutReplacementSaleNestedInput
   couponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutSaleNestedInput
 }
 
@@ -803,6 +810,11 @@ export type SaleOrderByRelationAggregateInput = {
 export type SaleScalarRelationFilter = {
   is?: Prisma.SaleWhereInput
   isNot?: Prisma.SaleWhereInput
+}
+
+export type SaleNullableScalarRelationFilter = {
+  is?: Prisma.SaleWhereInput | null
+  isNot?: Prisma.SaleWhereInput | null
 }
 
 export type SaleCountOrderByAggregateInput = {
@@ -1058,12 +1070,28 @@ export type SaleCreateNestedOneWithoutExchangesInput = {
   connect?: Prisma.SaleWhereUniqueInput
 }
 
+export type SaleCreateNestedOneWithoutReplacementForExchangeInput = {
+  create?: Prisma.XOR<Prisma.SaleCreateWithoutReplacementForExchangeInput, Prisma.SaleUncheckedCreateWithoutReplacementForExchangeInput>
+  connectOrCreate?: Prisma.SaleCreateOrConnectWithoutReplacementForExchangeInput
+  connect?: Prisma.SaleWhereUniqueInput
+}
+
 export type SaleUpdateOneRequiredWithoutExchangesNestedInput = {
   create?: Prisma.XOR<Prisma.SaleCreateWithoutExchangesInput, Prisma.SaleUncheckedCreateWithoutExchangesInput>
   connectOrCreate?: Prisma.SaleCreateOrConnectWithoutExchangesInput
   upsert?: Prisma.SaleUpsertWithoutExchangesInput
   connect?: Prisma.SaleWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.SaleUpdateToOneWithWhereWithoutExchangesInput, Prisma.SaleUpdateWithoutExchangesInput>, Prisma.SaleUncheckedUpdateWithoutExchangesInput>
+}
+
+export type SaleUpdateOneWithoutReplacementForExchangeNestedInput = {
+  create?: Prisma.XOR<Prisma.SaleCreateWithoutReplacementForExchangeInput, Prisma.SaleUncheckedCreateWithoutReplacementForExchangeInput>
+  connectOrCreate?: Prisma.SaleCreateOrConnectWithoutReplacementForExchangeInput
+  upsert?: Prisma.SaleUpsertWithoutReplacementForExchangeInput
+  disconnect?: Prisma.SaleWhereInput | boolean
+  delete?: Prisma.SaleWhereInput | boolean
+  connect?: Prisma.SaleWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SaleUpdateToOneWithWhereWithoutReplacementForExchangeInput, Prisma.SaleUpdateWithoutReplacementForExchangeInput>, Prisma.SaleUncheckedUpdateWithoutReplacementForExchangeInput>
 }
 
 export type SaleCreateNestedOneWithoutOrderInput = {
@@ -1206,6 +1234,7 @@ export type SaleCreateWithoutCampaignInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutSaleInput
   refunds?: Prisma.RefundCreateNestedManyWithoutSaleInput
   exchanges?: Prisma.ExchangeCreateNestedManyWithoutSaleInput
+  replacementForExchange?: Prisma.ExchangeCreateNestedOneWithoutReplacementSaleInput
   coupon?: Prisma.CouponCreateNestedOneWithoutSalesInput
   couponUsage?: Prisma.CouponUsageCreateNestedOneWithoutSaleInput
 }
@@ -1241,6 +1270,7 @@ export type SaleUncheckedCreateWithoutCampaignInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutSaleInput
   refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutSaleInput
   exchanges?: Prisma.ExchangeUncheckedCreateNestedManyWithoutSaleInput
+  replacementForExchange?: Prisma.ExchangeUncheckedCreateNestedOneWithoutReplacementSaleInput
   couponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutSaleInput
 }
 
@@ -1332,6 +1362,7 @@ export type SaleCreateWithoutCouponInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutSaleInput
   refunds?: Prisma.RefundCreateNestedManyWithoutSaleInput
   exchanges?: Prisma.ExchangeCreateNestedManyWithoutSaleInput
+  replacementForExchange?: Prisma.ExchangeCreateNestedOneWithoutReplacementSaleInput
   couponUsage?: Prisma.CouponUsageCreateNestedOneWithoutSaleInput
   campaign?: Prisma.CampaignCreateNestedOneWithoutSalesInput
 }
@@ -1367,6 +1398,7 @@ export type SaleUncheckedCreateWithoutCouponInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutSaleInput
   refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutSaleInput
   exchanges?: Prisma.ExchangeUncheckedCreateNestedManyWithoutSaleInput
+  replacementForExchange?: Prisma.ExchangeUncheckedCreateNestedOneWithoutReplacementSaleInput
   couponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutSaleInput
 }
 
@@ -1426,6 +1458,7 @@ export type SaleCreateWithoutCouponUsageInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutSaleInput
   refunds?: Prisma.RefundCreateNestedManyWithoutSaleInput
   exchanges?: Prisma.ExchangeCreateNestedManyWithoutSaleInput
+  replacementForExchange?: Prisma.ExchangeCreateNestedOneWithoutReplacementSaleInput
   coupon?: Prisma.CouponCreateNestedOneWithoutSalesInput
   campaign?: Prisma.CampaignCreateNestedOneWithoutSalesInput
 }
@@ -1462,6 +1495,7 @@ export type SaleUncheckedCreateWithoutCouponUsageInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutSaleInput
   refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutSaleInput
   exchanges?: Prisma.ExchangeUncheckedCreateNestedManyWithoutSaleInput
+  replacementForExchange?: Prisma.ExchangeUncheckedCreateNestedOneWithoutReplacementSaleInput
 }
 
 export type SaleCreateOrConnectWithoutCouponUsageInput = {
@@ -1510,6 +1544,7 @@ export type SaleUpdateWithoutCouponUsageInput = {
   payments?: Prisma.PaymentUpdateManyWithoutSaleNestedInput
   refunds?: Prisma.RefundUpdateManyWithoutSaleNestedInput
   exchanges?: Prisma.ExchangeUpdateManyWithoutSaleNestedInput
+  replacementForExchange?: Prisma.ExchangeUpdateOneWithoutReplacementSaleNestedInput
   coupon?: Prisma.CouponUpdateOneWithoutSalesNestedInput
   campaign?: Prisma.CampaignUpdateOneWithoutSalesNestedInput
 }
@@ -1546,6 +1581,7 @@ export type SaleUncheckedUpdateWithoutCouponUsageInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutSaleNestedInput
   refunds?: Prisma.RefundUncheckedUpdateManyWithoutSaleNestedInput
   exchanges?: Prisma.ExchangeUncheckedUpdateManyWithoutSaleNestedInput
+  replacementForExchange?: Prisma.ExchangeUncheckedUpdateOneWithoutReplacementSaleNestedInput
 }
 
 export type SaleCreateWithoutCustomerInput = {
@@ -1577,6 +1613,7 @@ export type SaleCreateWithoutCustomerInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutSaleInput
   refunds?: Prisma.RefundCreateNestedManyWithoutSaleInput
   exchanges?: Prisma.ExchangeCreateNestedManyWithoutSaleInput
+  replacementForExchange?: Prisma.ExchangeCreateNestedOneWithoutReplacementSaleInput
   coupon?: Prisma.CouponCreateNestedOneWithoutSalesInput
   couponUsage?: Prisma.CouponUsageCreateNestedOneWithoutSaleInput
   campaign?: Prisma.CampaignCreateNestedOneWithoutSalesInput
@@ -1613,6 +1650,7 @@ export type SaleUncheckedCreateWithoutCustomerInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutSaleInput
   refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutSaleInput
   exchanges?: Prisma.ExchangeUncheckedCreateNestedManyWithoutSaleInput
+  replacementForExchange?: Prisma.ExchangeUncheckedCreateNestedOneWithoutReplacementSaleInput
   couponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutSaleInput
 }
 
@@ -1671,6 +1709,7 @@ export type SaleCreateWithoutExchangesInput = {
   items?: Prisma.SaleItemCreateNestedManyWithoutSaleInput
   payments?: Prisma.PaymentCreateNestedManyWithoutSaleInput
   refunds?: Prisma.RefundCreateNestedManyWithoutSaleInput
+  replacementForExchange?: Prisma.ExchangeCreateNestedOneWithoutReplacementSaleInput
   coupon?: Prisma.CouponCreateNestedOneWithoutSalesInput
   couponUsage?: Prisma.CouponUsageCreateNestedOneWithoutSaleInput
   campaign?: Prisma.CampaignCreateNestedOneWithoutSalesInput
@@ -1707,12 +1746,88 @@ export type SaleUncheckedCreateWithoutExchangesInput = {
   items?: Prisma.SaleItemUncheckedCreateNestedManyWithoutSaleInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutSaleInput
   refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutSaleInput
+  replacementForExchange?: Prisma.ExchangeUncheckedCreateNestedOneWithoutReplacementSaleInput
   couponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutSaleInput
 }
 
 export type SaleCreateOrConnectWithoutExchangesInput = {
   where: Prisma.SaleWhereUniqueInput
   create: Prisma.XOR<Prisma.SaleCreateWithoutExchangesInput, Prisma.SaleUncheckedCreateWithoutExchangesInput>
+}
+
+export type SaleCreateWithoutReplacementForExchangeInput = {
+  id?: string
+  invoiceNo: string
+  channel: $Enums.SaleChannel
+  status?: $Enums.SaleStatus
+  utmSource?: string | null
+  utmMedium?: string | null
+  utmCampaign?: string | null
+  utmContent?: string | null
+  utmTerm?: string | null
+  subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  total: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
+  paymentStatus?: $Enums.PaymentStatus
+  refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  shippingAddress?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customer?: Prisma.CustomerCreateNestedOneWithoutSalesInput
+  order?: Prisma.OrderCreateNestedOneWithoutSaleInput
+  soldBy?: Prisma.UserCreateNestedOneWithoutSalesInput
+  items?: Prisma.SaleItemCreateNestedManyWithoutSaleInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutSaleInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutSaleInput
+  exchanges?: Prisma.ExchangeCreateNestedManyWithoutSaleInput
+  coupon?: Prisma.CouponCreateNestedOneWithoutSalesInput
+  couponUsage?: Prisma.CouponUsageCreateNestedOneWithoutSaleInput
+  campaign?: Prisma.CampaignCreateNestedOneWithoutSalesInput
+}
+
+export type SaleUncheckedCreateWithoutReplacementForExchangeInput = {
+  id?: string
+  invoiceNo: string
+  customerId?: string | null
+  soldById?: string | null
+  channel: $Enums.SaleChannel
+  status?: $Enums.SaleStatus
+  couponId?: string | null
+  campaignId?: string | null
+  utmSource?: string | null
+  utmMedium?: string | null
+  utmCampaign?: string | null
+  utmContent?: string | null
+  utmTerm?: string | null
+  subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  total: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
+  paymentStatus?: $Enums.PaymentStatus
+  refundedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  shippingAddress?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  order?: Prisma.OrderUncheckedCreateNestedOneWithoutSaleInput
+  items?: Prisma.SaleItemUncheckedCreateNestedManyWithoutSaleInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutSaleInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutSaleInput
+  exchanges?: Prisma.ExchangeUncheckedCreateNestedManyWithoutSaleInput
+  couponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutSaleInput
+}
+
+export type SaleCreateOrConnectWithoutReplacementForExchangeInput = {
+  where: Prisma.SaleWhereUniqueInput
+  create: Prisma.XOR<Prisma.SaleCreateWithoutReplacementForExchangeInput, Prisma.SaleUncheckedCreateWithoutReplacementForExchangeInput>
 }
 
 export type SaleUpsertWithoutExchangesInput = {
@@ -1755,6 +1870,7 @@ export type SaleUpdateWithoutExchangesInput = {
   items?: Prisma.SaleItemUpdateManyWithoutSaleNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutSaleNestedInput
   refunds?: Prisma.RefundUpdateManyWithoutSaleNestedInput
+  replacementForExchange?: Prisma.ExchangeUpdateOneWithoutReplacementSaleNestedInput
   coupon?: Prisma.CouponUpdateOneWithoutSalesNestedInput
   couponUsage?: Prisma.CouponUsageUpdateOneWithoutSaleNestedInput
   campaign?: Prisma.CampaignUpdateOneWithoutSalesNestedInput
@@ -1791,6 +1907,88 @@ export type SaleUncheckedUpdateWithoutExchangesInput = {
   items?: Prisma.SaleItemUncheckedUpdateManyWithoutSaleNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutSaleNestedInput
   refunds?: Prisma.RefundUncheckedUpdateManyWithoutSaleNestedInput
+  replacementForExchange?: Prisma.ExchangeUncheckedUpdateOneWithoutReplacementSaleNestedInput
+  couponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutSaleNestedInput
+}
+
+export type SaleUpsertWithoutReplacementForExchangeInput = {
+  update: Prisma.XOR<Prisma.SaleUpdateWithoutReplacementForExchangeInput, Prisma.SaleUncheckedUpdateWithoutReplacementForExchangeInput>
+  create: Prisma.XOR<Prisma.SaleCreateWithoutReplacementForExchangeInput, Prisma.SaleUncheckedCreateWithoutReplacementForExchangeInput>
+  where?: Prisma.SaleWhereInput
+}
+
+export type SaleUpdateToOneWithWhereWithoutReplacementForExchangeInput = {
+  where?: Prisma.SaleWhereInput
+  data: Prisma.XOR<Prisma.SaleUpdateWithoutReplacementForExchangeInput, Prisma.SaleUncheckedUpdateWithoutReplacementForExchangeInput>
+}
+
+export type SaleUpdateWithoutReplacementForExchangeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  invoiceNo?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumSaleChannelFieldUpdateOperationsInput | $Enums.SaleChannel
+  status?: Prisma.EnumSaleStatusFieldUpdateOperationsInput | $Enums.SaleStatus
+  utmSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  utmMedium?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  utmCampaign?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  utmContent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  utmTerm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customer?: Prisma.CustomerUpdateOneWithoutSalesNestedInput
+  order?: Prisma.OrderUpdateOneWithoutSaleNestedInput
+  soldBy?: Prisma.UserUpdateOneWithoutSalesNestedInput
+  items?: Prisma.SaleItemUpdateManyWithoutSaleNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutSaleNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutSaleNestedInput
+  exchanges?: Prisma.ExchangeUpdateManyWithoutSaleNestedInput
+  coupon?: Prisma.CouponUpdateOneWithoutSalesNestedInput
+  couponUsage?: Prisma.CouponUsageUpdateOneWithoutSaleNestedInput
+  campaign?: Prisma.CampaignUpdateOneWithoutSalesNestedInput
+}
+
+export type SaleUncheckedUpdateWithoutReplacementForExchangeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  invoiceNo?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soldById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channel?: Prisma.EnumSaleChannelFieldUpdateOperationsInput | $Enums.SaleChannel
+  status?: Prisma.EnumSaleStatusFieldUpdateOperationsInput | $Enums.SaleStatus
+  couponId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  utmSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  utmMedium?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  utmCampaign?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  utmContent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  utmTerm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  refundedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  order?: Prisma.OrderUncheckedUpdateOneWithoutSaleNestedInput
+  items?: Prisma.SaleItemUncheckedUpdateManyWithoutSaleNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutSaleNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutSaleNestedInput
+  exchanges?: Prisma.ExchangeUncheckedUpdateManyWithoutSaleNestedInput
   couponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutSaleNestedInput
 }
 
@@ -1823,6 +2021,7 @@ export type SaleCreateWithoutOrderInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutSaleInput
   refunds?: Prisma.RefundCreateNestedManyWithoutSaleInput
   exchanges?: Prisma.ExchangeCreateNestedManyWithoutSaleInput
+  replacementForExchange?: Prisma.ExchangeCreateNestedOneWithoutReplacementSaleInput
   coupon?: Prisma.CouponCreateNestedOneWithoutSalesInput
   couponUsage?: Prisma.CouponUsageCreateNestedOneWithoutSaleInput
   campaign?: Prisma.CampaignCreateNestedOneWithoutSalesInput
@@ -1859,6 +2058,7 @@ export type SaleUncheckedCreateWithoutOrderInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutSaleInput
   refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutSaleInput
   exchanges?: Prisma.ExchangeUncheckedCreateNestedManyWithoutSaleInput
+  replacementForExchange?: Prisma.ExchangeUncheckedCreateNestedOneWithoutReplacementSaleInput
   couponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutSaleInput
 }
 
@@ -1907,6 +2107,7 @@ export type SaleUpdateWithoutOrderInput = {
   payments?: Prisma.PaymentUpdateManyWithoutSaleNestedInput
   refunds?: Prisma.RefundUpdateManyWithoutSaleNestedInput
   exchanges?: Prisma.ExchangeUpdateManyWithoutSaleNestedInput
+  replacementForExchange?: Prisma.ExchangeUpdateOneWithoutReplacementSaleNestedInput
   coupon?: Prisma.CouponUpdateOneWithoutSalesNestedInput
   couponUsage?: Prisma.CouponUsageUpdateOneWithoutSaleNestedInput
   campaign?: Prisma.CampaignUpdateOneWithoutSalesNestedInput
@@ -1943,6 +2144,7 @@ export type SaleUncheckedUpdateWithoutOrderInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutSaleNestedInput
   refunds?: Prisma.RefundUncheckedUpdateManyWithoutSaleNestedInput
   exchanges?: Prisma.ExchangeUncheckedUpdateManyWithoutSaleNestedInput
+  replacementForExchange?: Prisma.ExchangeUncheckedUpdateOneWithoutReplacementSaleNestedInput
   couponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutSaleNestedInput
 }
 
@@ -1975,6 +2177,7 @@ export type SaleCreateWithoutPaymentsInput = {
   items?: Prisma.SaleItemCreateNestedManyWithoutSaleInput
   refunds?: Prisma.RefundCreateNestedManyWithoutSaleInput
   exchanges?: Prisma.ExchangeCreateNestedManyWithoutSaleInput
+  replacementForExchange?: Prisma.ExchangeCreateNestedOneWithoutReplacementSaleInput
   coupon?: Prisma.CouponCreateNestedOneWithoutSalesInput
   couponUsage?: Prisma.CouponUsageCreateNestedOneWithoutSaleInput
   campaign?: Prisma.CampaignCreateNestedOneWithoutSalesInput
@@ -2011,6 +2214,7 @@ export type SaleUncheckedCreateWithoutPaymentsInput = {
   items?: Prisma.SaleItemUncheckedCreateNestedManyWithoutSaleInput
   refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutSaleInput
   exchanges?: Prisma.ExchangeUncheckedCreateNestedManyWithoutSaleInput
+  replacementForExchange?: Prisma.ExchangeUncheckedCreateNestedOneWithoutReplacementSaleInput
   couponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutSaleInput
 }
 
@@ -2059,6 +2263,7 @@ export type SaleUpdateWithoutPaymentsInput = {
   items?: Prisma.SaleItemUpdateManyWithoutSaleNestedInput
   refunds?: Prisma.RefundUpdateManyWithoutSaleNestedInput
   exchanges?: Prisma.ExchangeUpdateManyWithoutSaleNestedInput
+  replacementForExchange?: Prisma.ExchangeUpdateOneWithoutReplacementSaleNestedInput
   coupon?: Prisma.CouponUpdateOneWithoutSalesNestedInput
   couponUsage?: Prisma.CouponUsageUpdateOneWithoutSaleNestedInput
   campaign?: Prisma.CampaignUpdateOneWithoutSalesNestedInput
@@ -2095,6 +2300,7 @@ export type SaleUncheckedUpdateWithoutPaymentsInput = {
   items?: Prisma.SaleItemUncheckedUpdateManyWithoutSaleNestedInput
   refunds?: Prisma.RefundUncheckedUpdateManyWithoutSaleNestedInput
   exchanges?: Prisma.ExchangeUncheckedUpdateManyWithoutSaleNestedInput
+  replacementForExchange?: Prisma.ExchangeUncheckedUpdateOneWithoutReplacementSaleNestedInput
   couponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutSaleNestedInput
 }
 
@@ -2127,6 +2333,7 @@ export type SaleCreateWithoutRefundsInput = {
   items?: Prisma.SaleItemCreateNestedManyWithoutSaleInput
   payments?: Prisma.PaymentCreateNestedManyWithoutSaleInput
   exchanges?: Prisma.ExchangeCreateNestedManyWithoutSaleInput
+  replacementForExchange?: Prisma.ExchangeCreateNestedOneWithoutReplacementSaleInput
   coupon?: Prisma.CouponCreateNestedOneWithoutSalesInput
   couponUsage?: Prisma.CouponUsageCreateNestedOneWithoutSaleInput
   campaign?: Prisma.CampaignCreateNestedOneWithoutSalesInput
@@ -2163,6 +2370,7 @@ export type SaleUncheckedCreateWithoutRefundsInput = {
   items?: Prisma.SaleItemUncheckedCreateNestedManyWithoutSaleInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutSaleInput
   exchanges?: Prisma.ExchangeUncheckedCreateNestedManyWithoutSaleInput
+  replacementForExchange?: Prisma.ExchangeUncheckedCreateNestedOneWithoutReplacementSaleInput
   couponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutSaleInput
 }
 
@@ -2211,6 +2419,7 @@ export type SaleUpdateWithoutRefundsInput = {
   items?: Prisma.SaleItemUpdateManyWithoutSaleNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutSaleNestedInput
   exchanges?: Prisma.ExchangeUpdateManyWithoutSaleNestedInput
+  replacementForExchange?: Prisma.ExchangeUpdateOneWithoutReplacementSaleNestedInput
   coupon?: Prisma.CouponUpdateOneWithoutSalesNestedInput
   couponUsage?: Prisma.CouponUsageUpdateOneWithoutSaleNestedInput
   campaign?: Prisma.CampaignUpdateOneWithoutSalesNestedInput
@@ -2247,6 +2456,7 @@ export type SaleUncheckedUpdateWithoutRefundsInput = {
   items?: Prisma.SaleItemUncheckedUpdateManyWithoutSaleNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutSaleNestedInput
   exchanges?: Prisma.ExchangeUncheckedUpdateManyWithoutSaleNestedInput
+  replacementForExchange?: Prisma.ExchangeUncheckedUpdateOneWithoutReplacementSaleNestedInput
   couponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutSaleNestedInput
 }
 
@@ -2279,6 +2489,7 @@ export type SaleCreateWithoutItemsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutSaleInput
   refunds?: Prisma.RefundCreateNestedManyWithoutSaleInput
   exchanges?: Prisma.ExchangeCreateNestedManyWithoutSaleInput
+  replacementForExchange?: Prisma.ExchangeCreateNestedOneWithoutReplacementSaleInput
   coupon?: Prisma.CouponCreateNestedOneWithoutSalesInput
   couponUsage?: Prisma.CouponUsageCreateNestedOneWithoutSaleInput
   campaign?: Prisma.CampaignCreateNestedOneWithoutSalesInput
@@ -2315,6 +2526,7 @@ export type SaleUncheckedCreateWithoutItemsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutSaleInput
   refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutSaleInput
   exchanges?: Prisma.ExchangeUncheckedCreateNestedManyWithoutSaleInput
+  replacementForExchange?: Prisma.ExchangeUncheckedCreateNestedOneWithoutReplacementSaleInput
   couponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutSaleInput
 }
 
@@ -2363,6 +2575,7 @@ export type SaleUpdateWithoutItemsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutSaleNestedInput
   refunds?: Prisma.RefundUpdateManyWithoutSaleNestedInput
   exchanges?: Prisma.ExchangeUpdateManyWithoutSaleNestedInput
+  replacementForExchange?: Prisma.ExchangeUpdateOneWithoutReplacementSaleNestedInput
   coupon?: Prisma.CouponUpdateOneWithoutSalesNestedInput
   couponUsage?: Prisma.CouponUsageUpdateOneWithoutSaleNestedInput
   campaign?: Prisma.CampaignUpdateOneWithoutSalesNestedInput
@@ -2399,6 +2612,7 @@ export type SaleUncheckedUpdateWithoutItemsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutSaleNestedInput
   refunds?: Prisma.RefundUncheckedUpdateManyWithoutSaleNestedInput
   exchanges?: Prisma.ExchangeUncheckedUpdateManyWithoutSaleNestedInput
+  replacementForExchange?: Prisma.ExchangeUncheckedUpdateOneWithoutReplacementSaleNestedInput
   couponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutSaleNestedInput
 }
 
@@ -2431,6 +2645,7 @@ export type SaleCreateWithoutSoldByInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutSaleInput
   refunds?: Prisma.RefundCreateNestedManyWithoutSaleInput
   exchanges?: Prisma.ExchangeCreateNestedManyWithoutSaleInput
+  replacementForExchange?: Prisma.ExchangeCreateNestedOneWithoutReplacementSaleInput
   coupon?: Prisma.CouponCreateNestedOneWithoutSalesInput
   couponUsage?: Prisma.CouponUsageCreateNestedOneWithoutSaleInput
   campaign?: Prisma.CampaignCreateNestedOneWithoutSalesInput
@@ -2467,6 +2682,7 @@ export type SaleUncheckedCreateWithoutSoldByInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutSaleInput
   refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutSaleInput
   exchanges?: Prisma.ExchangeUncheckedCreateNestedManyWithoutSaleInput
+  replacementForExchange?: Prisma.ExchangeUncheckedCreateNestedOneWithoutReplacementSaleInput
   couponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutSaleInput
 }
 
@@ -2554,6 +2770,7 @@ export type SaleUpdateWithoutCampaignInput = {
   payments?: Prisma.PaymentUpdateManyWithoutSaleNestedInput
   refunds?: Prisma.RefundUpdateManyWithoutSaleNestedInput
   exchanges?: Prisma.ExchangeUpdateManyWithoutSaleNestedInput
+  replacementForExchange?: Prisma.ExchangeUpdateOneWithoutReplacementSaleNestedInput
   coupon?: Prisma.CouponUpdateOneWithoutSalesNestedInput
   couponUsage?: Prisma.CouponUsageUpdateOneWithoutSaleNestedInput
 }
@@ -2589,6 +2806,7 @@ export type SaleUncheckedUpdateWithoutCampaignInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutSaleNestedInput
   refunds?: Prisma.RefundUncheckedUpdateManyWithoutSaleNestedInput
   exchanges?: Prisma.ExchangeUncheckedUpdateManyWithoutSaleNestedInput
+  replacementForExchange?: Prisma.ExchangeUncheckedUpdateOneWithoutReplacementSaleNestedInput
   couponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutSaleNestedInput
 }
 
@@ -2678,6 +2896,7 @@ export type SaleUpdateWithoutCouponInput = {
   payments?: Prisma.PaymentUpdateManyWithoutSaleNestedInput
   refunds?: Prisma.RefundUpdateManyWithoutSaleNestedInput
   exchanges?: Prisma.ExchangeUpdateManyWithoutSaleNestedInput
+  replacementForExchange?: Prisma.ExchangeUpdateOneWithoutReplacementSaleNestedInput
   couponUsage?: Prisma.CouponUsageUpdateOneWithoutSaleNestedInput
   campaign?: Prisma.CampaignUpdateOneWithoutSalesNestedInput
 }
@@ -2713,6 +2932,7 @@ export type SaleUncheckedUpdateWithoutCouponInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutSaleNestedInput
   refunds?: Prisma.RefundUncheckedUpdateManyWithoutSaleNestedInput
   exchanges?: Prisma.ExchangeUncheckedUpdateManyWithoutSaleNestedInput
+  replacementForExchange?: Prisma.ExchangeUncheckedUpdateOneWithoutReplacementSaleNestedInput
   couponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutSaleNestedInput
 }
 
@@ -2801,6 +3021,7 @@ export type SaleUpdateWithoutCustomerInput = {
   payments?: Prisma.PaymentUpdateManyWithoutSaleNestedInput
   refunds?: Prisma.RefundUpdateManyWithoutSaleNestedInput
   exchanges?: Prisma.ExchangeUpdateManyWithoutSaleNestedInput
+  replacementForExchange?: Prisma.ExchangeUpdateOneWithoutReplacementSaleNestedInput
   coupon?: Prisma.CouponUpdateOneWithoutSalesNestedInput
   couponUsage?: Prisma.CouponUsageUpdateOneWithoutSaleNestedInput
   campaign?: Prisma.CampaignUpdateOneWithoutSalesNestedInput
@@ -2837,6 +3058,7 @@ export type SaleUncheckedUpdateWithoutCustomerInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutSaleNestedInput
   refunds?: Prisma.RefundUncheckedUpdateManyWithoutSaleNestedInput
   exchanges?: Prisma.ExchangeUncheckedUpdateManyWithoutSaleNestedInput
+  replacementForExchange?: Prisma.ExchangeUncheckedUpdateOneWithoutReplacementSaleNestedInput
   couponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutSaleNestedInput
 }
 
@@ -2925,6 +3147,7 @@ export type SaleUpdateWithoutSoldByInput = {
   payments?: Prisma.PaymentUpdateManyWithoutSaleNestedInput
   refunds?: Prisma.RefundUpdateManyWithoutSaleNestedInput
   exchanges?: Prisma.ExchangeUpdateManyWithoutSaleNestedInput
+  replacementForExchange?: Prisma.ExchangeUpdateOneWithoutReplacementSaleNestedInput
   coupon?: Prisma.CouponUpdateOneWithoutSalesNestedInput
   couponUsage?: Prisma.CouponUsageUpdateOneWithoutSaleNestedInput
   campaign?: Prisma.CampaignUpdateOneWithoutSalesNestedInput
@@ -2961,6 +3184,7 @@ export type SaleUncheckedUpdateWithoutSoldByInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutSaleNestedInput
   refunds?: Prisma.RefundUncheckedUpdateManyWithoutSaleNestedInput
   exchanges?: Prisma.ExchangeUncheckedUpdateManyWithoutSaleNestedInput
+  replacementForExchange?: Prisma.ExchangeUncheckedUpdateOneWithoutReplacementSaleNestedInput
   couponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutSaleNestedInput
 }
 
@@ -3084,6 +3308,7 @@ export type SaleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   payments?: boolean | Prisma.Sale$paymentsArgs<ExtArgs>
   refunds?: boolean | Prisma.Sale$refundsArgs<ExtArgs>
   exchanges?: boolean | Prisma.Sale$exchangesArgs<ExtArgs>
+  replacementForExchange?: boolean | Prisma.Sale$replacementForExchangeArgs<ExtArgs>
   coupon?: boolean | Prisma.Sale$couponArgs<ExtArgs>
   couponUsage?: boolean | Prisma.Sale$couponUsageArgs<ExtArgs>
   campaign?: boolean | Prisma.Sale$campaignArgs<ExtArgs>
@@ -3194,6 +3419,7 @@ export type SaleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   payments?: boolean | Prisma.Sale$paymentsArgs<ExtArgs>
   refunds?: boolean | Prisma.Sale$refundsArgs<ExtArgs>
   exchanges?: boolean | Prisma.Sale$exchangesArgs<ExtArgs>
+  replacementForExchange?: boolean | Prisma.Sale$replacementForExchangeArgs<ExtArgs>
   coupon?: boolean | Prisma.Sale$couponArgs<ExtArgs>
   couponUsage?: boolean | Prisma.Sale$couponUsageArgs<ExtArgs>
   campaign?: boolean | Prisma.Sale$campaignArgs<ExtArgs>
@@ -3222,6 +3448,7 @@ export type $SalePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     payments: Prisma.$PaymentPayload<ExtArgs>[]
     refunds: Prisma.$RefundPayload<ExtArgs>[]
     exchanges: Prisma.$ExchangePayload<ExtArgs>[]
+    replacementForExchange: Prisma.$ExchangePayload<ExtArgs> | null
     coupon: Prisma.$CouponPayload<ExtArgs> | null
     couponUsage: Prisma.$CouponUsagePayload<ExtArgs> | null
     campaign: Prisma.$CampaignPayload<ExtArgs> | null
@@ -3654,6 +3881,7 @@ export interface Prisma__SaleClient<T, Null = never, ExtArgs extends runtime.Typ
   payments<T extends Prisma.Sale$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Sale$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   refunds<T extends Prisma.Sale$refundsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Sale$refundsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RefundPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   exchanges<T extends Prisma.Sale$exchangesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Sale$exchangesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExchangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  replacementForExchange<T extends Prisma.Sale$replacementForExchangeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Sale$replacementForExchangeArgs<ExtArgs>>): Prisma.Prisma__ExchangeClient<runtime.Types.Result.GetResult<Prisma.$ExchangePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   coupon<T extends Prisma.Sale$couponArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Sale$couponArgs<ExtArgs>>): Prisma.Prisma__CouponClient<runtime.Types.Result.GetResult<Prisma.$CouponPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   couponUsage<T extends Prisma.Sale$couponUsageArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Sale$couponUsageArgs<ExtArgs>>): Prisma.Prisma__CouponUsageClient<runtime.Types.Result.GetResult<Prisma.$CouponUsagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   campaign<T extends Prisma.Sale$campaignArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Sale$campaignArgs<ExtArgs>>): Prisma.Prisma__CampaignClient<runtime.Types.Result.GetResult<Prisma.$CampaignPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -4263,6 +4491,25 @@ export type Sale$exchangesArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.ExchangeScalarFieldEnum | Prisma.ExchangeScalarFieldEnum[]
+}
+
+/**
+ * Sale.replacementForExchange
+ */
+export type Sale$replacementForExchangeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Exchange
+   */
+  select?: Prisma.ExchangeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Exchange
+   */
+  omit?: Prisma.ExchangeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExchangeInclude<ExtArgs> | null
+  where?: Prisma.ExchangeWhereInput
 }
 
 /**

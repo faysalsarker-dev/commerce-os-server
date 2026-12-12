@@ -6,6 +6,15 @@ model Exchange {
   reason         String?
   processedById  String?
   processedBy    User?          @relation("ExchangeProcessedBy", fields: [processedById], references: [id], onDelete: SetNull)
+  replacementSaleId String? @unique
+  replacementSale Sale? @relation("ExchangeReplacementSale", fields: [replacementSaleId], references: [id], onDelete: SetNull)
+  returnRefundId String? @unique
+  returnRefund Refund? @relation("ExchangeReturnRefund", fields: [returnRefundId], references: [id], onDelete: SetNull)
+  returnAmount Decimal @default(0) @db.Decimal(10, 2)
+  dueOffsetAmount Decimal @default(0) @db.Decimal(10, 2)
+  payoutAmount Decimal @default(0) @db.Decimal(10, 2)
+  payoutMethod PaymentMethod?
+  payoutReference String?
   items          ExchangeItem[]
   createdAt      DateTime       @default(now())
 
@@ -25,6 +34,8 @@ model ExchangeItem {
   replacementVariant   ProductVariant @relation("ExchangeReplacementVariant", fields: [replacementVariantId], references: [id], onDelete: Restrict)
   quantity             Int
   unitPriceDifference  Decimal        @db.Decimal(10, 2)
+  returnedAmount       Decimal        @default(0) @db.Decimal(10, 2)
+  replacementAmount    Decimal        @default(0) @db.Decimal(10, 2)
   replacementUnitCostSnapshot Decimal? @db.Decimal(10, 2)
 
   @@index([exchangeId])

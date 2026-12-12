@@ -3,10 +3,14 @@ import { AppError } from "../../errors/AppError";
 import { $Enums, Prisma } from "../../generated/prisma/client";
 import { broadcastStockUpdate, type StockUpdatePayload } from "../../config/socket";
 import { getById } from "../../services/base.service";
-import { getRefundsQuerySchema } from "./refund.validation";
+import {
+  getRefundsQuerySchema,
+  type CreateExchangePayload,
+} from "./refund.validation";
 
 export type CreateRefundPayload = {
   saleId: string;
+  idempotencyKey: string;
   items: Array<{
     saleItemId: string;
     quantity: number;
@@ -15,8 +19,6 @@ export type CreateRefundPayload = {
   method?:
     | "CASH"
     | "BKASH"
-    | "NAGAD"
-    | "ROCKET"
     | "CARD"
     | "BANK_TRANSFER"
     | "BANK"
@@ -35,10 +37,6 @@ const mapPaymentMethod = (method?: string): $Enums.PaymentMethod => {
   switch (method?.toUpperCase()) {
     case "BKASH":
       return $Enums.PaymentMethod.BKASH;
-    case "NAGAD":
-      return $Enums.PaymentMethod.NAGAD;
-    case "ROCKET":
-      return $Enums.PaymentMethod.ROCKET;
     case "CARD":
       return $Enums.PaymentMethod.CARD;
     case "BANK":
@@ -53,6 +51,65 @@ const mapPaymentMethod = (method?: string): $Enums.PaymentMethod => {
   }
 };
 
+const getNetRefundableCentsByItem = (
+  items: Array<{ id: string; subtotal: number }>,
+  saleDiscount: number,
+) => {
+  const itemSubtotalCents = items.map((item) =>
+    Math.max(0, Math.round(item.subtotal * 100)),
+  );
+  const saleSubtotalCents = itemSubtotalCents.reduce(
+    (sum, amount) => sum + amount,
+    0,
+  );
+  const saleDiscountCents = Math.min(
+    Math.max(0, Math.round(saleDiscount * 100)),
+    saleSubtotalCents,
+  );
+  const itemDiscountCents = itemSubtotalCents.map((subtotalCents) =>
+    saleSubtotalCents > 0
+      ? Math.floor((saleDiscountCents * subtotalCents) / saleSubtotalCents)
+      : 0,
+  );
+  const remainders = itemSubtotalCents
+    .map((subtotalCents, index) => ({
+      index,
+      remainder:
+        saleSubtotalCents > 0
+          ? (saleDiscountCents * subtotalCents) % saleSubtotalCents
+          : 0,
+    }))
+    .sort((a, b) => b.remainder - a.remainder || a.index - b.index);
+  let unallocatedCents =
+    saleDiscountCents -
+    itemDiscountCents.reduce((sum, amount) => sum + amount, 0);
+  for (const { index } of remainders) {
+    if (unallocatedCents === 0) break;
+    itemDiscountCents[index] += 1;
+    unallocatedCents -= 1;
+  }
+  return new Map(
+    items.map((item, index) => [
+      item.id,
+      Math.max(0, itemSubtotalCents[index] - itemDiscountCents[index]),
+    ]),
+  );
+};
+
+const generateExchangeInvoiceNo = () => {
+  const date = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  const suffix = `${Date.now().toString().slice(-5)}${Math.floor(
+    1000 + Math.random() * 9000,
+  )}`;
+  return `INV-${date}-${suffix}`;
+};
+
+const refundActionInclude = {
+  payments: true,
+  items: { include: { saleItem: true } },
+  processedBy: { select: { id: true, name: true, email: true } },
+} satisfies Prisma.RefundInclude;
+
 export const createRefund = async (payload: CreateRefundPayload) => {
   const refundMethod = mapPaymentMethod(payload.method);
 
@@ -60,12 +117,29 @@ export const createRefund = async (payload: CreateRefundPayload) => {
     await tx.$queryRaw<Array<{ id: string }>>(
       Prisma.sql`SELECT "id" FROM "Sale" WHERE "id" = ${payload.saleId} FOR UPDATE`,
     );
-    const lockIds = [...new Set(payload.items.map((item) => item.saleItemId))].sort();
-    if (lockIds.length) {
-      await tx.$queryRaw<Array<{ id: string }>>(
-        Prisma.sql`SELECT "id" FROM "SaleItem" WHERE "id" IN (${Prisma.join(lockIds)}) ORDER BY "id" FOR UPDATE`,
-      );
+    const previousRequest = await tx.refund.findUnique({
+      where: { idempotencyKey: payload.idempotencyKey },
+      include: refundActionInclude,
+    });
+    if (previousRequest) {
+      if (previousRequest.saleId !== payload.saleId) {
+        throw new AppError(
+          "This idempotency key has already been used for another sale.",
+          409,
+        );
+      }
+      const currentSale = await tx.sale.findUniqueOrThrow({
+        where: { id: payload.saleId },
+      });
+      return {
+        refund: previousRequest,
+        sale: currentSale,
+        stockUpdates: [],
+      };
     }
+    await tx.$queryRaw<Array<{ id: string }>>(
+      Prisma.sql`SELECT "id" FROM "SaleItem" WHERE "saleId" = ${payload.saleId} ORDER BY "id" FOR UPDATE`,
+    );
     // 1. Fetch sale with existing items and refunds
     const sale = await tx.sale.findUnique({
       where: { id: payload.saleId },
@@ -107,66 +181,41 @@ export const createRefund = async (payload: CreateRefundPayload) => {
     }
 
     // Map existing refunded quantities per saleItemId
+    const exchangeRefundIds = new Set(
+      sale.exchanges
+        .map((exchange) => exchange.returnRefundId)
+        .filter((id): id is string => id !== null),
+    );
     const refundedQtyMap = new Map<string, number>();
     for (const ref of sale.refunds) {
+      if (exchangeRefundIds.has(ref.id)) continue;
       for (const refItem of ref.items) {
         const current = refundedQtyMap.get(refItem.saleItemId) ?? 0;
         refundedQtyMap.set(refItem.saleItemId, current + refItem.quantity);
       }
     }
-    const processedQtyMap = new Map(refundedQtyMap);
+    const exchangedQtyMap = new Map<string, number>();
     for (const exchange of sale.exchanges) {
       for (const exchangeItem of exchange.items) {
-        const current = processedQtyMap.get(exchangeItem.originalSaleItemId) ?? 0;
-        processedQtyMap.set(
+        const current = exchangedQtyMap.get(exchangeItem.originalSaleItemId) ?? 0;
+        exchangedQtyMap.set(
           exchangeItem.originalSaleItemId,
           current + exchangeItem.quantity,
         );
       }
     }
 
-    const itemSubtotalCents = sale.items.map((item) =>
-      Math.max(0, Math.round(Number(item.subtotal) * 100)),
-    );
-    const saleSubtotalCents = itemSubtotalCents.reduce(
-      (sum, amount) => sum + amount,
-      0,
-    );
-    const saleDiscountCents = Math.min(
-      Math.max(0, Math.round(Number(sale.discount) * 100)),
-      saleSubtotalCents,
-    );
-    const itemSaleDiscountCents = itemSubtotalCents.map((itemSubtotal) =>
-      saleSubtotalCents > 0
-        ? Math.floor((saleDiscountCents * itemSubtotal) / saleSubtotalCents)
-        : 0,
-    );
-    const discountRemainders = itemSubtotalCents
-      .map((itemSubtotal, index) => ({
-        index,
-        remainder:
-          saleSubtotalCents > 0
-            ? (saleDiscountCents * itemSubtotal) % saleSubtotalCents
-            : 0,
-      }))
-      .sort((a, b) => b.remainder - a.remainder || a.index - b.index);
-    let unallocatedDiscountCents =
-      saleDiscountCents -
-      itemSaleDiscountCents.reduce((sum, amount) => sum + amount, 0);
-    for (const { index } of discountRemainders) {
-      if (unallocatedDiscountCents === 0) break;
-      itemSaleDiscountCents[index] += 1;
-      unallocatedDiscountCents -= 1;
-    }
-    const netRefundableCentsByItem = new Map(
-      sale.items.map((item, index) => [
-        item.id,
-        Math.max(0, itemSubtotalCents[index] - itemSaleDiscountCents[index]),
-      ]),
+    const netRefundableCentsByItem = getNetRefundableCentsByItem(
+      sale.items.map((item) => ({
+        id: item.id,
+        subtotal: Number(item.subtotal),
+      })),
+      Number(sale.discount),
     );
 
     const preparedRefundItems: Prisma.RefundItemCreateWithoutRefundInput[] = [];
     const stockUpdates: StockUpdatePayload[] = [];
+    const requestedItems = new Map<string, number>();
     let totalRefundCents = 0;
 
     for (const itemInput of payload.items) {
@@ -179,8 +228,15 @@ export const createRefund = async (payload: CreateRefundPayload) => {
         );
       }
 
-      const alreadyRefundedQty = processedQtyMap.get(saleItem.id) ?? 0;
-      const maxRefundableQty = saleItem.quantity - alreadyRefundedQty;
+      if (requestedItems.has(saleItem.id)) {
+        throw new AppError("Each sale item can only appear once in a refund.", 400);
+      }
+      requestedItems.set(saleItem.id, itemInput.quantity);
+
+      const alreadyRefundedQty = refundedQtyMap.get(saleItem.id) ?? 0;
+      const alreadyExchangedQty = exchangedQtyMap.get(saleItem.id) ?? 0;
+      const maxRefundableQty =
+        saleItem.quantity - alreadyRefundedQty - alreadyExchangedQty;
 
       if (itemInput.quantity > maxRefundableQty) {
         throw new AppError(
@@ -191,10 +247,17 @@ export const createRefund = async (payload: CreateRefundPayload) => {
 
       const netRefundableCents =
         netRefundableCentsByItem.get(saleItem.id) ?? 0;
+      const alreadyProcessedQty =
+        (refundedQtyMap.get(saleItem.id) ?? 0) +
+        (exchangedQtyMap.get(saleItem.id) ?? 0);
       const calculatedAmountCents =
         saleItem.quantity > 0
           ? Math.round(
-              (netRefundableCents * itemInput.quantity) / saleItem.quantity,
+              (netRefundableCents * (alreadyProcessedQty + itemInput.quantity)) /
+                saleItem.quantity,
+            ) -
+            Math.round(
+              (netRefundableCents * alreadyProcessedQty) / saleItem.quantity,
             )
           : 0;
       if (
@@ -210,59 +273,19 @@ export const createRefund = async (payload: CreateRefundPayload) => {
 
       totalRefundCents += calculatedAmountCents;
 
-      // 2. Increment stock quantity in ProductVariant
-      const updatedVariant = await tx.productVariant.update({
-        where: { id: saleItem.variantId },
-        data: {
-          stockQty: { increment: itemInput.quantity },
-        },
-        include: {
-          size: true,
-          productColor: {
-            include: {
-              product: true,
-            },
-          },
-        },
-      });
-
-      // 3. Create StockMovement for return
-      await tx.stockMovement.create({
-        data: {
-          variantId: saleItem.variantId,
-          type: $Enums.StockMovementType.RETURN_IN,
-          quantity: itemInput.quantity,
-          reason: payload.reason ?? `Refund for Sale ${sale.invoiceNo}`,
-        },
-      });
-
       preparedRefundItems.push({
         saleItem: { connect: { id: saleItem.id } },
         variantId: saleItem.variantId,
         quantity: itemInput.quantity,
         amount: calculatedAmount,
       });
-
-      stockUpdates.push({
-        variantId: saleItem.variantId,
-        productId: updatedVariant.productColor?.product?.id,
-        productName: updatedVariant.productColor?.product?.name,
-        colorName: updatedVariant.productColor?.colorName,
-        size: updatedVariant.size.size,
-        stockQty: updatedVariant.stockQty,
-        movementType: "RETURN_IN",
-        updatedAt: new Date(),
-      });
-
-      processedQtyMap.set(saleItem.id, alreadyRefundedQty + itemInput.quantity);
-      refundedQtyMap.set(
-        saleItem.id,
-        (refundedQtyMap.get(saleItem.id) ?? 0) + itemInput.quantity,
-      );
     }
 
     const totalRefundAmount = totalRefundCents / 100;
-    const dueAmountCents = Math.max(0, Math.round(Number(sale.dueAmount) * 100));
+    const dueAmountCents = Math.max(
+      0,
+      Math.round(Number(sale.dueAmount) * 100),
+    );
     const dueOffsetCents = Math.min(totalRefundCents, dueAmountCents);
     const cashPayoutCents = totalRefundCents - dueOffsetCents;
 
@@ -299,7 +322,7 @@ export const createRefund = async (payload: CreateRefundPayload) => {
 
     if (refundPaymentCents !== cashPayoutCents) {
       throw new AppError(
-        "Refund payment amounts must equal the cash payout after applying the sale's due balance.",
+        `Refund payments must total ${(cashPayoutCents / 100).toFixed(2)} after applying ${(dueOffsetCents / 100).toFixed(2)} to the sale's due balance.`,
         400,
       );
     }
@@ -339,38 +362,53 @@ export const createRefund = async (payload: CreateRefundPayload) => {
           ? $Enums.PaymentMethod.MIX
           : refundPayments[0].method;
 
-    // 4. Create Refund record with its item and payout ledgers
+    for (const [saleItemId, quantity] of requestedItems) {
+      const saleItem = sale.items.find((item) => item.id === saleItemId);
+      if (!saleItem) {
+        throw new AppError("Sale item no longer exists.", 409);
+      }
+      const updatedVariant = await tx.productVariant.update({
+        where: { id: saleItem.variantId },
+        data: { stockQty: { increment: quantity } },
+        include: {
+          size: true,
+          productColor: { include: { product: true } },
+        },
+      });
+      await tx.stockMovement.create({
+        data: {
+          variantId: saleItem.variantId,
+          type: $Enums.StockMovementType.RETURN_IN,
+          quantity,
+          reason: payload.reason ?? `Refund for Sale ${sale.invoiceNo}`,
+        },
+      });
+      stockUpdates.push({
+        variantId: saleItem.variantId,
+        productId: updatedVariant.productColor?.product?.id,
+        productName: updatedVariant.productColor?.product?.name,
+        colorName: updatedVariant.productColor?.colorName,
+        size: updatedVariant.size.size,
+        stockQty: updatedVariant.stockQty,
+        movementType: "RETURN_IN",
+        updatedAt: new Date(),
+      });
+    }
+
     const refund = await tx.refund.create({
       data: {
         saleId: sale.id,
+        idempotencyKey: payload.idempotencyKey,
         amount: totalRefundAmount,
         method: aggregateRefundMethod,
         reason: payload.reason ?? null,
         processedById,
-        items: {
-          create: preparedRefundItems,
-        },
+        items: { create: preparedRefundItems },
         ...(refundPayments.length > 0 && {
-          payments: {
-            create: refundPayments,
-          },
+          payments: { create: refundPayments },
         }),
       },
-      include: {
-        payments: true,
-        items: {
-          include: {
-            saleItem: true,
-          },
-        },
-        processedBy: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          },
-        },
-      },
+      include: refundActionInclude,
     });
 
     // 5. Update Sale refundedAmount and statuses
@@ -379,8 +417,11 @@ export const createRefund = async (payload: CreateRefundPayload) => {
 
     let isFullyRefunded = true;
     for (const si of sale.items) {
-      const refQty = refundedQtyMap.get(si.id) ?? 0;
-      if (refQty < si.quantity) {
+      const refQty =
+        (refundedQtyMap.get(si.id) ?? 0) +
+        (requestedItems.get(si.id) ?? 0);
+      const exchangedQty = exchangedQtyMap.get(si.id) ?? 0;
+      if (refQty + exchangedQty < si.quantity) {
         isFullyRefunded = false;
         break;
       }
@@ -441,7 +482,7 @@ export const createRefund = async (payload: CreateRefundPayload) => {
       sale: updatedSale,
       stockUpdates,
     };
-  });
+  }, { timeout: 15000 });
 
   for (const update of transactionResult.stockUpdates) {
     broadcastStockUpdate(update);
@@ -491,9 +532,8 @@ export const getRefunds = async (query: Record<string, unknown>) => {
     });
   }
 
-  const where: Prisma.RefundWhereInput = conditions.length
-    ? { AND: conditions }
-    : {};
+  conditions.push({ exchangeReturn: { is: null } });
+  const where: Prisma.RefundWhereInput = { AND: conditions };
   const skip = (filters.page - 1) * filters.limit;
   const [data, total] = await Promise.all([
     prisma.refund.findMany({
@@ -603,7 +643,7 @@ export const getRefundById = async (id: string): Promise<RefundDetail> => {
 
 export const getRefundsBySaleId = async (saleId: string) => {
   const refunds = await prisma.refund.findMany({
-    where: { saleId },
+    where: { saleId, exchangeReturn: { is: null } },
     include: {
       payments: true,
       items: {
@@ -623,7 +663,6 @@ export const getRefundsBySaleId = async (saleId: string) => {
       createdAt: "desc",
     },
   });
-console.log("refund data ",refunds)
 
   return refunds;
 };
@@ -634,124 +673,560 @@ export const getExchangesBySaleId = async (saleId: string) => {
     include: {
       items: { include: { originalSaleItem: true, originalVariant: true, replacementVariant: true } },
       processedBy: { select: { id: true, name: true } },
+      replacementSale: { include: { items: true, payments: true } },
+      returnRefund: { include: { items: true, payments: true } },
     },
     orderBy: { createdAt: "desc" },
   });
 };
 
-export const createExchange = async (payload: {
-  saleId: string;
-  reason?: string;
-  processedById?: string;
-  items: Array<{ saleItemId: string; replacementVariantId: string; quantity: number }>;
-}) => {
+export const createExchange = async (payload: CreateExchangePayload) => {
   const stockUpdates: StockUpdatePayload[] = [];
-  const exchange = await prisma.$transaction(async (tx) => {
-    const saleItemIds = [...new Set(payload.items.map((item) => item.saleItemId))].sort();
+  const result = await prisma.$transaction(async (tx) => {
     await tx.$queryRaw<Array<{ id: string }>>(
-      Prisma.sql`SELECT "id" FROM "SaleItem" WHERE "id" IN (${Prisma.join(saleItemIds)}) ORDER BY "id" FOR UPDATE`,
+      Prisma.sql`SELECT "id" FROM "Sale" WHERE "id" = ${payload.saleId} FOR UPDATE`,
+    );
+    await tx.$queryRaw<Array<{ id: string }>>(
+      Prisma.sql`SELECT "id" FROM "SaleItem" WHERE "saleId" = ${payload.saleId} ORDER BY "id" FOR UPDATE`,
     );
 
     const sale = await tx.sale.findUnique({
       where: { id: payload.saleId },
       include: {
         items: true,
-        refunds: { include: { items: true } },
+        refunds: { include: { items: true, payments: true } },
         exchanges: { include: { items: true } },
       },
     });
     if (!sale) throw new AppError("Sale not found", 404);
+    if (
+      sale.status !== $Enums.SaleStatus.COMPLETED &&
+      sale.status !== $Enums.SaleStatus.CONFIRMED &&
+      sale.status !== $Enums.SaleStatus.PARTIALLY_RETURNED
+    ) {
+      throw new AppError("This sale is not eligible for an exchange.", 409);
+    }
 
-    const processed = new Map<string, number>();
+    const processedById = payload.processedById?.trim();
+    if (!processedById || !(await tx.user.findUnique({ where: { id: processedById } }))) {
+      throw new AppError("A valid staff user is required to process an exchange.", 400);
+    }
+
+    const exchangeRefundIds = new Set(
+      sale.exchanges
+        .map((exchange) => exchange.returnRefundId)
+        .filter((id): id is string => id !== null),
+    );
+    const refundedQtyMap = new Map<string, number>();
     for (const refund of sale.refunds) {
+      if (exchangeRefundIds.has(refund.id)) continue;
       for (const item of refund.items) {
-        processed.set(item.saleItemId, (processed.get(item.saleItemId) ?? 0) + item.quantity);
+        refundedQtyMap.set(
+          item.saleItemId,
+          (refundedQtyMap.get(item.saleItemId) ?? 0) + item.quantity,
+        );
       }
     }
+    const exchangedQtyMap = new Map<string, number>();
     for (const priorExchange of sale.exchanges) {
       for (const item of priorExchange.items) {
-        processed.set(item.originalSaleItemId, (processed.get(item.originalSaleItemId) ?? 0) + item.quantity);
+        exchangedQtyMap.set(
+          item.originalSaleItemId,
+          (exchangedQtyMap.get(item.originalSaleItemId) ?? 0) + item.quantity,
+        );
       }
     }
 
-    const itemCreates: Prisma.ExchangeItemCreateWithoutExchangeInput[] = [];
-    for (const input of payload.items) {
+    const netRefundableCentsByItem = getNetRefundableCentsByItem(
+      sale.items.map((item) => ({
+        id: item.id,
+        subtotal: Number(item.subtotal),
+      })),
+      Number(sale.discount),
+    );
+    const lockedVariantIds = [
+      ...new Set([
+        ...sale.items
+          .filter((item) => payload.items.some((input) => input.saleItemId === item.id))
+          .map((item) => item.variantId),
+        ...payload.items.map((item) => item.replacementVariantId),
+      ]),
+    ].sort();
+    await tx.$queryRaw<Array<{ id: string }>>(
+      Prisma.sql`SELECT "id" FROM "ProductVariant" WHERE "id" IN (${Prisma.join(lockedVariantIds)}) ORDER BY "id" FOR UPDATE`,
+    );
+    const replacementVariants = await Promise.all(
+      payload.items.map((input) =>
+        tx.productVariant.findUnique({
+          where: { id: input.replacementVariantId },
+          include: { size: true, productColor: { include: { product: true } } },
+        }),
+      ),
+    );
+
+    const preparedItems: Array<{
+      soldItem: (typeof sale.items)[number];
+      replacement: NonNullable<(typeof replacementVariants)[number]>;
+      quantity: number;
+      returnedAmountCents: number;
+      replacementAmountCents: number;
+      replacementCost: number;
+      difference: number;
+    }> = [];
+    let returnAmountCents = 0;
+    let replacementTotalCents = 0;
+
+    for (const [index, input] of payload.items.entries()) {
       const soldItem = sale.items.find((item) => item.id === input.saleItemId);
       if (!soldItem) throw new AppError("Sale item does not belong to this sale", 400);
-      const consumed = processed.get(soldItem.id) ?? 0;
-      if (input.quantity > soldItem.quantity - consumed) {
-        throw new AppError(`Only ${soldItem.quantity - consumed} unit(s) remain eligible for exchange.`, 409);
+      const alreadyProcessed =
+        (refundedQtyMap.get(soldItem.id) ?? 0) +
+        (exchangedQtyMap.get(soldItem.id) ?? 0);
+      const remaining = soldItem.quantity - alreadyProcessed;
+      if (input.quantity > remaining) {
+        throw new AppError(
+          `Only ${remaining} unit(s) remain eligible for exchange.`,
+          409,
+        );
       }
-      const replacement = await tx.productVariant.findUnique({
-        where: { id: input.replacementVariantId },
-        include: { size: true, productColor: { include: { product: true } } },
-      });
+      const replacement = replacementVariants[index];
       if (!replacement) throw new AppError("Replacement variant not found", 404);
       if (replacement.id === soldItem.variantId) {
         throw new AppError("Replacement must be a different variant", 400);
       }
-      const replacementPrice = Number(
-        replacement.sellingPriceOverride ?? replacement.productColor.product.sellingPrice,
+      const replacementUnitPriceCents = Math.max(
+        0,
+        Math.round(
+          Number(
+            replacement.sellingPriceOverride ??
+              replacement.productColor.product.sellingPrice,
+          ) * 100,
+        ),
       );
-      const replacementUnitCostSnapshot = Number(
+      const replacementCost = Number(
         replacement.costPriceOverride ?? replacement.productColor.product.costPrice,
       );
-      const originalUnitPrice = Number(soldItem.subtotal) / soldItem.quantity;
-      const difference = Math.round((replacementPrice - originalUnitPrice) * 100) / 100;
-      if (Math.abs(difference) > 0.009) {
-        throw new AppError("This exchange requires a price settlement and cannot be balanced automatically.", 409);
-      }
+      const netRefundableCents =
+        netRefundableCentsByItem.get(soldItem.id) ?? 0;
+      const returnedAmountCents =
+        Math.round(
+          (netRefundableCents * (alreadyProcessed + input.quantity)) /
+            soldItem.quantity,
+        ) -
+        Math.round((netRefundableCents * alreadyProcessed) / soldItem.quantity);
+      const replacementAmountCents =
+        replacementUnitPriceCents * input.quantity;
+      const differenceCents = replacementAmountCents - returnedAmountCents;
+      preparedItems.push({
+        soldItem,
+        replacement,
+        quantity: input.quantity,
+        returnedAmountCents,
+        replacementAmountCents,
+        replacementCost,
+        difference: Math.round(differenceCents / input.quantity) / 100,
+      });
+      returnAmountCents += returnedAmountCents;
+      replacementTotalCents += replacementAmountCents;
+    }
 
-      const stockResult = await tx.productVariant.updateMany({
-        where: { id: replacement.id, stockQty: { gte: input.quantity } },
-        data: { stockQty: { decrement: input.quantity } },
-      });
-      if (!stockResult.count) throw new AppError("Insufficient replacement stock", 409);
-      const returnedVariant = await tx.productVariant.update({
-        where: { id: soldItem.variantId },
-        data: { stockQty: { increment: input.quantity } },
-        include: { size: true, productColor: { include: { product: true } } },
-      });
-      const replacementAfter = await tx.productVariant.findUniqueOrThrow({
-        where: { id: replacement.id },
-        include: { size: true, productColor: { include: { product: true } } },
-      });
-      await tx.stockMovement.createMany({ data: [
-        { variantId: replacement.id, type: "SALE_OUT", quantity: input.quantity, reason: "Customer exchange replacement" },
-        { variantId: soldItem.variantId, type: "RETURN_IN", quantity: input.quantity, reason: payload.reason ?? "Customer exchange" },
-      ] });
-      const toPayload = (variant: typeof replacement, movementType: "SALE_OUT" | "RETURN_IN"): StockUpdatePayload => ({
+    const dueOffsetCents = Math.min(
+      returnAmountCents,
+      Math.max(0, Math.round(Number(sale.dueAmount) * 100)),
+    );
+    if (dueOffsetCents > 0 && !sale.customerId) {
+      throw new AppError(
+        "A customer is required to apply the return value to an outstanding sale balance.",
+        409,
+      );
+    }
+    const payoutCents = returnAmountCents - dueOffsetCents;
+    const previousPayoutCents = sale.refunds.reduce(
+      (sum, refund) =>
+        sum +
+        refund.payments.reduce(
+          (paymentSum, payment) =>
+            paymentSum + Math.round(Number(payment.amount) * 100),
+          0,
+        ),
+      0,
+    );
+    if (
+      payoutCents >
+      Math.max(
+        0,
+        Math.round(Number(sale.paidAmount) * 100) - previousPayoutCents,
+      )
+    ) {
+      throw new AppError(
+        "Exchange refund cannot exceed the sale's remaining collected payments.",
+        400,
+      );
+    }
+
+    const replacementTotal = replacementTotalCents / 100;
+    const replacementPayments = payload.payments
+      ? payload.payments.map((payment) => ({
+          method: payment.method,
+          amount: Math.round(payment.amount * 100) / 100,
+          reference: payment.reference ?? null,
+        }))
+      : payload.isFullPayment && replacementTotalCents > 0
+        ? [
+            {
+              method: mapPaymentMethod(payload.paymentMethod),
+              amount: replacementTotal,
+              reference: null,
+            },
+          ]
+        : [];
+    const replacementPaidCents = replacementPayments.reduce(
+      (sum, payment) => sum + Math.round(payment.amount * 100),
+      0,
+    );
+    if (replacementPaidCents > replacementTotalCents) {
+      throw new AppError(
+        "Replacement payments cannot exceed the replacement sale total.",
+        400,
+      );
+    }
+    if (
+      payload.isFullPayment &&
+      replacementPaidCents !== replacementTotalCents
+    ) {
+      throw new AppError(
+        "Replacement payments must equal the replacement sale total.",
+        400,
+      );
+    }
+    const replacementDueCents = replacementTotalCents - replacementPaidCents;
+    if (replacementDueCents > 0 && !sale.customerId) {
+      throw new AppError(
+        "A customer is required when the replacement sale has a due balance.",
+        400,
+      );
+    }
+
+    const returnPayments = payoutCents > 0
+      ? [{
+          method: payload.refundMethod,
+          amount: payoutCents / 100,
+          reference: payload.refundReference ?? null,
+        }]
+      : [];
+    const refundMethods = new Set(returnPayments.map((payment) => payment.method));
+    const refundMethod =
+      refundMethods.size === 0
+        ? $Enums.PaymentMethod.CASH
+        : returnPayments[0].method;
+    const exchangeItemCreates: Prisma.ExchangeItemCreateWithoutExchangeInput[] =
+      preparedItems.map((item) => ({
+        originalSaleItem: { connect: { id: item.soldItem.id } },
+        originalVariant: { connect: { id: item.soldItem.variantId } },
+        replacementVariant: { connect: { id: item.replacement.id } },
+        quantity: item.quantity,
+        unitPriceDifference: item.difference,
+        returnedAmount: item.returnedAmountCents / 100,
+        replacementAmount: item.replacementAmountCents / 100,
+        replacementUnitCostSnapshot: item.replacementCost,
+      }));
+    const replacementSaleItems: Prisma.SaleItemCreateWithoutSaleInput[] =
+      preparedItems.map((item) => ({
+        variant: { connect: { id: item.replacement.id } },
+        productName: [
+          item.replacement.productColor.product.name,
+          item.replacement.productColor.colorName,
+          item.replacement.size.size,
+        ]
+          .filter(Boolean)
+          .join(" - "),
+        sku: item.replacement.sku,
+        unitPrice: item.replacementAmountCents / item.quantity / 100,
+        unitCostSnapshot: item.replacementCost,
+        quantity: item.quantity,
+        discount: 0,
+        subtotal: item.replacementAmountCents / 100,
+      }));
+
+    const stockDeltas = new Map<string, number>();
+    const movements: Prisma.StockMovementCreateManyInput[] = [];
+    for (const item of preparedItems) {
+      stockDeltas.set(
+        item.soldItem.variantId,
+        (stockDeltas.get(item.soldItem.variantId) ?? 0) + item.quantity,
+      );
+      stockDeltas.set(
+        item.replacement.id,
+        (stockDeltas.get(item.replacement.id) ?? 0) - item.quantity,
+      );
+      movements.push(
+        {
+          variantId: item.soldItem.variantId,
+          type: $Enums.StockMovementType.RETURN_IN,
+          quantity: item.quantity,
+          reason: payload.reason ?? `Exchange for Sale ${sale.invoiceNo}`,
+        },
+        {
+          variantId: item.replacement.id,
+          type: $Enums.StockMovementType.SALE_OUT,
+          quantity: item.quantity,
+          reason: `Replacement sale for Sale ${sale.invoiceNo}`,
+        },
+      );
+    }
+    for (const [variantId, delta] of [...stockDeltas].sort(([a], [b]) =>
+      a.localeCompare(b),
+    )) {
+      if (delta > 0) {
+        await tx.productVariant.update({
+          where: { id: variantId },
+          data: { stockQty: { increment: delta } },
+        });
+      } else if (delta < 0) {
+        const stockResult = await tx.productVariant.updateMany({
+          where: { id: variantId, stockQty: { gte: Math.abs(delta) } },
+          data: { stockQty: { decrement: Math.abs(delta) } },
+        });
+        if (stockResult.count === 0) {
+          throw new AppError("Insufficient replacement stock.", 409);
+        }
+      }
+    }
+    await tx.stockMovement.createMany({ data: movements });
+    const updatedVariants = await tx.productVariant.findMany({
+      where: { id: { in: lockedVariantIds } },
+      include: { size: true, productColor: { include: { product: true } } },
+    });
+    const variantById = new Map(updatedVariants.map((variant) => [variant.id, variant]));
+    for (const movement of movements) {
+      const variant = variantById.get(movement.variantId);
+      if (!variant) continue;
+      stockUpdates.push({
         variantId: variant.id,
         productId: variant.productColor.product.id,
         productName: variant.productColor.product.name,
         colorName: variant.productColor.colorName,
         size: variant.size.size,
         stockQty: variant.stockQty,
-        movementType,
+        movementType:
+          movement.type === $Enums.StockMovementType.RETURN_IN
+            ? "RETURN_IN"
+            : "SALE_OUT",
         updatedAt: new Date(),
       });
-      stockUpdates.push(toPayload(replacementAfter, "SALE_OUT"), toPayload(returnedVariant, "RETURN_IN"));
-      itemCreates.push({
-        originalSaleItem: { connect: { id: soldItem.id } },
-        originalVariant: { connect: { id: soldItem.variantId } },
-        replacementVariant: { connect: { id: replacement.id } },
-        quantity: input.quantity,
-        unitPriceDifference: difference,
-        replacementUnitCostSnapshot,
-      });
-      processed.set(soldItem.id, consumed + input.quantity);
     }
 
-    return tx.exchange.create({
+    const exchange = await tx.exchange.create({
       data: {
         sale: { connect: { id: sale.id } },
-        processedBy: payload.processedById ? { connect: { id: payload.processedById } } : undefined,
-        reason: payload.reason,
-        items: { create: itemCreates },
+        processedBy: { connect: { id: processedById } },
+        reason: payload.reason ?? null,
+        returnAmount: returnAmountCents / 100,
+        dueOffsetAmount: dueOffsetCents / 100,
+        payoutAmount: payoutCents / 100,
+        payoutMethod: payoutCents > 0 ? payload.refundMethod : null,
+        payoutReference: payoutCents > 0 ? payload.refundReference ?? null : null,
+        items: { create: exchangeItemCreates },
       },
-      include: { items: true, processedBy: { select: { id: true, name: true } } },
+      select: { id: true },
     });
-  });
-  stockUpdates.forEach(broadcastStockUpdate);
-  return exchange;
+
+    const replacementPaidAmount = replacementPaidCents / 100;
+    const replacementDueAmount = replacementDueCents / 100;
+    const replacementSale = await tx.sale.create({
+      data: {
+        invoiceNo: generateExchangeInvoiceNo(),
+        customerId: sale.customerId,
+        soldById: processedById,
+        channel: sale.channel,
+        status: $Enums.SaleStatus.COMPLETED,
+        subtotal: replacementTotal,
+        discount: 0,
+        shippingFee: 0,
+        total: replacementTotal,
+        paidAmount: replacementPaidAmount,
+        dueAmount: replacementDueAmount,
+        dueDate:
+          replacementDueAmount > 0 && payload.dueDate
+            ? new Date(payload.dueDate)
+            : null,
+        paymentStatus:
+          replacementDueAmount === 0
+            ? $Enums.PaymentStatus.PAID
+            : replacementPaidAmount > 0
+              ? $Enums.PaymentStatus.PARTIAL
+              : $Enums.PaymentStatus.UNPAID,
+        notes: `Replacement sale for exchange ${exchange.id} on invoice ${sale.invoiceNo}`,
+        items: { create: replacementSaleItems },
+      },
+    });
+    if (replacementPayments.length > 0) {
+      await tx.payment.createMany({
+        data: replacementPayments.map((payment) => ({
+          saleId: replacementSale.id,
+          method: payment.method,
+          amount: payment.amount,
+          reference: payment.reference,
+          receivedById: processedById,
+          notes: `Replacement sale for exchange ${exchange.id}`,
+        })),
+      });
+    }
+
+    const returnRefund = await tx.refund.create({
+      data: {
+        saleId: sale.id,
+        idempotencyKey: `exchange-${exchange.id}`,
+        amount: returnAmountCents / 100,
+        method: refundMethod,
+        reason: payload.reason ?? `Exchange for Sale ${sale.invoiceNo}`,
+        processedById,
+        items: {
+          create: preparedItems.map((item) => ({
+            saleItem: { connect: { id: item.soldItem.id } },
+            variantId: item.soldItem.variantId,
+            quantity: item.quantity,
+            amount: item.returnedAmountCents / 100,
+          })),
+        },
+        ...(returnPayments.length > 0 && {
+          payments: { create: returnPayments },
+        }),
+      },
+      select: { id: true },
+    });
+
+    await tx.exchange.update({
+      where: { id: exchange.id },
+      data: {
+        returnRefundId: returnRefund.id,
+        replacementSaleId: replacementSale.id,
+      },
+    });
+
+    const processedQuantities = new Map<string, number>();
+    for (const [saleItemId, quantity] of refundedQtyMap) {
+      processedQuantities.set(saleItemId, quantity);
+    }
+    for (const [saleItemId, quantity] of exchangedQtyMap) {
+      processedQuantities.set(
+        saleItemId,
+        (processedQuantities.get(saleItemId) ?? 0) + quantity,
+      );
+    }
+    for (const item of preparedItems) {
+      processedQuantities.set(
+        item.soldItem.id,
+        (processedQuantities.get(item.soldItem.id) ?? 0) + item.quantity,
+      );
+    }
+    const fullyDisposed = sale.items.every(
+      (item) => (processedQuantities.get(item.id) ?? 0) >= item.quantity,
+    );
+    const remainingOriginalDueCents =
+      Math.max(0, Math.round(Number(sale.dueAmount) * 100) - dueOffsetCents);
+    const updatedSale = await tx.sale.update({
+      where: { id: sale.id },
+      data: {
+        refundedAmount:
+          (Math.round(Number(sale.refundedAmount) * 100) + returnAmountCents) /
+          100,
+        dueAmount: remainingOriginalDueCents / 100,
+        ...(remainingOriginalDueCents === 0 && { dueDate: null }),
+        status: fullyDisposed
+          ? $Enums.SaleStatus.RETURNED
+          : $Enums.SaleStatus.PARTIALLY_RETURNED,
+        paymentStatus: fullyDisposed
+          ? $Enums.PaymentStatus.REFUNDED
+          : $Enums.PaymentStatus.PARTIALLY_REFUNDED,
+      },
+    });
+
+    if (sale.customerId) {
+      const customerDueDeltaCents =
+        replacementDueCents - dueOffsetCents;
+      const customerDueUpdateWhere = {
+        id: sale.customerId,
+        totalDue: { gte: dueOffsetCents / 100 },
+      };
+      if (customerDueDeltaCents < 0) {
+        const dueUpdate = await tx.customer.updateMany({
+          where: customerDueUpdateWhere,
+          data: { totalDue: { decrement: Math.abs(customerDueDeltaCents) / 100 } },
+        });
+        if (dueUpdate.count === 0) {
+          throw new AppError("Customer due balance is lower than the exchange credit.", 409);
+        }
+      } else if (customerDueDeltaCents > 0) {
+        const dueUpdate = await tx.customer.updateMany({
+          where: customerDueUpdateWhere,
+          data: { totalDue: { increment: customerDueDeltaCents / 100 } },
+        });
+        if (dueUpdate.count === 0) {
+          throw new AppError("Customer due balance is lower than the exchange credit.", 409);
+        }
+      } else if (dueOffsetCents > 0) {
+        const dueUpdate = await tx.customer.updateMany({
+          where: customerDueUpdateWhere,
+          data: { totalDue: { increment: 0 } },
+        });
+        if (dueUpdate.count === 0) {
+          throw new AppError("Customer due balance is lower than the exchange credit.", 409);
+        }
+      }
+      await tx.customer.update({
+        where: { id: sale.customerId },
+        data: {
+          totalOrders: { increment: 1 },
+          totalSpent: { increment: replacementTotal },
+          lastPurchaseAt: new Date(),
+        },
+      });
+    }
+
+    if (fullyDisposed) {
+      const linkedOrder = await tx.order.findUnique({
+        where: { saleId: sale.id },
+        select: { id: true, status: true },
+      });
+      if (linkedOrder && linkedOrder.status !== "RETURNED") {
+        await tx.order.update({
+          where: { id: linkedOrder.id },
+          data: { status: "RETURNED" },
+        });
+        await tx.orderStatusHistory.create({
+          data: {
+            orderId: linkedOrder.id,
+            status: "RETURNED",
+            changedById: processedById,
+          },
+        });
+      }
+    }
+
+    const completeExchange = await tx.exchange.findUniqueOrThrow({
+      where: { id: exchange.id },
+      include: {
+        items: {
+          include: {
+            originalSaleItem: true,
+            originalVariant: true,
+            replacementVariant: true,
+          },
+        },
+        processedBy: { select: { id: true, name: true } },
+        replacementSale: { include: { items: true, payments: true } },
+        returnRefund: { include: { items: true, payments: true } },
+      },
+    });
+    return {
+      exchange: completeExchange,
+      sale: updatedSale,
+      replacementSale,
+      stockUpdates,
+    };
+  }, { timeout: 15000, maxWait: 8000 });
+  result.stockUpdates.forEach(broadcastStockUpdate);
+  const { stockUpdates: _stockUpdates, ...response } = result;
+  return response;
 };

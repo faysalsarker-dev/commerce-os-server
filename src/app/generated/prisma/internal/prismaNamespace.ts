@@ -3164,6 +3164,13 @@ export const ExchangeScalarFieldEnum = {
   status: 'status',
   reason: 'reason',
   processedById: 'processedById',
+  replacementSaleId: 'replacementSaleId',
+  returnRefundId: 'returnRefundId',
+  returnAmount: 'returnAmount',
+  dueOffsetAmount: 'dueOffsetAmount',
+  payoutAmount: 'payoutAmount',
+  payoutMethod: 'payoutMethod',
+  payoutReference: 'payoutReference',
   createdAt: 'createdAt'
 } as const
 
@@ -3178,6 +3185,8 @@ export const ExchangeItemScalarFieldEnum = {
   replacementVariantId: 'replacementVariantId',
   quantity: 'quantity',
   unitPriceDifference: 'unitPriceDifference',
+  returnedAmount: 'returnedAmount',
+  replacementAmount: 'replacementAmount',
   replacementUnitCostSnapshot: 'replacementUnitCostSnapshot'
 } as const
 
@@ -3378,6 +3387,7 @@ export type StockMovementScalarFieldEnum = (typeof StockMovementScalarFieldEnum)
 export const RefundScalarFieldEnum = {
   id: 'id',
   saleId: 'saleId',
+  idempotencyKey: 'idempotencyKey',
   amount: 'amount',
   method: 'method',
   reason: 'reason',
@@ -3742,6 +3752,20 @@ export type ListEnumExchangeStatusFieldRefInput<$PrismaModel> = FieldRefInputTyp
 
 
 /**
+ * Reference to a field of type 'PaymentMethod'
+ */
+export type EnumPaymentMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentMethod'>
+    
+
+
+/**
+ * Reference to a field of type 'PaymentMethod[]'
+ */
+export type ListEnumPaymentMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentMethod[]'>
+    
+
+
+/**
  * Reference to a field of type 'ExpenseFrequency'
  */
 export type EnumExpenseFrequencyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExpenseFrequency'>
@@ -3822,20 +3846,6 @@ export type EnumOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pris
  * Reference to a field of type 'OrderStatus[]'
  */
 export type ListEnumOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrderStatus[]'>
-    
-
-
-/**
- * Reference to a field of type 'PaymentMethod'
- */
-export type EnumPaymentMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentMethod'>
-    
-
-
-/**
- * Reference to a field of type 'PaymentMethod[]'
- */
-export type ListEnumPaymentMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentMethod[]'>
     
 
 

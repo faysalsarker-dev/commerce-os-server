@@ -584,7 +584,12 @@ export const getFinanceSalesDisposition = async (
       _sum: { quantity: true },
     }),
     prisma.refundItem.aggregate({
-      where: { refund: { sale: saleWhere } },
+      where: {
+        refund: {
+          sale: saleWhere,
+          exchangeReturn: { is: null },
+        },
+      },
       _sum: { quantity: true },
     }),
     prisma.refund.aggregate({
@@ -762,6 +767,7 @@ export const getFinanceProfitability = async (
         exchange: {
           sale: saleWhere,
           status: $Enums.ExchangeStatus.COMPLETED,
+          replacementSaleId: null,
         },
       },
       select: {
